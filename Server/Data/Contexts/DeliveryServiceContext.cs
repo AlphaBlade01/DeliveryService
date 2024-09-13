@@ -10,20 +10,6 @@ public class DeliveryServiceContext : DbContext
     DbSet<Manager> Managers { get; set; }
     DbSet<User> Users { get; set; }
 
-    private IConfiguration configuration;
-
-    public DeliveryServiceContext(IConfiguration _configuration)
-    {
-        configuration = _configuration;
-    }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        base.OnConfiguring(optionsBuilder);
-        optionsBuilder.UseNpgsql(configuration.GetConnectionString("Database"));
-    }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-    }
+    public DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> options) : base(options)
+    { }
 }
