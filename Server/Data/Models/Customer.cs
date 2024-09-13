@@ -10,5 +10,6 @@ public class Customer
     public int UserId { get; set; }
     public string Address { get; set; }
 
+    [ForeignKey(nameof(UserId))]
     public User User { get; set; }
 }
