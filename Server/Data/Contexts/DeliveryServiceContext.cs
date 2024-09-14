@@ -9,6 +9,8 @@ public class DeliveryServiceContext : DbContext
     DbSet<Driver> Drivers { get; set; }
     DbSet<Manager> Managers { get; set; }
     DbSet<User> Users { get; set; }
+    DbSet<Order> Orders { get; set; }
+    DbSet<Product> Products { get; set; }
 
     public DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> options) : base(options)
     { }
