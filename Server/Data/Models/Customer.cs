@@ -8,6 +8,7 @@ public class Customer
     [Key]
     public int CustomerId { get; set; }
     public int UserId { get; set; }
+    [MaxLength(100)]
     public string Address { get; set; }
 
     [ForeignKey(nameof(UserId))]
