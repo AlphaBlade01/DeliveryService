@@ -2,6 +2,13 @@
 
 namespace Server.Data.Models;
 
+public enum Role
+{
+    Customer,
+    Driver,
+    Manager
+}
+
 public class User
 {
     [Key]
@@ -12,4 +19,6 @@ public class User
     public string Email { get; set; }
     public string PasswordHash { get; set; }
     public string RefreshToken { get; set; }
+    public DateTime TokenExpiration { get; set; }
+    public Role Role { get; set; }
 }
