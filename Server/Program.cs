@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Server.Data.Contexts;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using Server.Data.Contexts;
 using Server.Logic.Authentication;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +33,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 builder.Services.AddAuthorization();
-builder.Services.AddSingleton<Authenticator>(); // Registers the authenticator class as a singleton service
+builder.Services.AddScoped<Authenticator>(); // Registers the authenticator class as a singleton service
 
 var app = builder.Build();
 
