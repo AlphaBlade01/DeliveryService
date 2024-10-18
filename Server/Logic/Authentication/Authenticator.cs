@@ -18,10 +18,10 @@ public class Authenticator
     private const int ACCESS_TOKEN_EXPIRATION = 5; // time in minutes after the creation of an access token at which it will become invalidated
 
     private readonly DeliveryServiceContext deliveryServiceContext;
-    private readonly ConfigurationManager configurationManager;
+    private readonly IConfiguration configurationManager;
     private readonly JwtSecurityTokenHandler tokenHandler;
 
-    public Authenticator(DeliveryServiceContext deliveryServiceContext, ConfigurationManager configurationManager)
+    public Authenticator(DeliveryServiceContext deliveryServiceContext, IConfiguration configurationManager)
     {
         this.deliveryServiceContext = deliveryServiceContext;
         this.configurationManager = configurationManager;
@@ -29,7 +29,11 @@ public class Authenticator
     }
 
 
-    // Creates Access & Refresh token for specified user
+    /// <summary>
+    /// Creates Access & Refresh token for specified user
+    /// </summary>
+    /// <param name="user">The user to generate token pairs for</param>
+    /// <returns>Access & Refresh tokens</returns>
     public async Task<Tokens?> CreateToken(User user)
     {
         string accessToken = GenerateAccessToken(user);
@@ -41,8 +45,12 @@ public class Authenticator
     }
 
 
-    // Returns a new access token if provided a valid refresh token
-    public async Task<Tokens?> RefreshToken(Tokens tokens)
+    /// <summary>
+    /// Returns a new access token if provided a valid refresh token
+    /// </summary>
+    /// <param name="tokens">Tokens to refresh</param>
+    /// <returns>New set of Access & Refresh tokens</returns>
+    public async Task<Tokens?> RefreshTokens(Tokens tokens)
     {
         JwtSecurityToken? accessToken = tokenHandler.ReadToken(tokens.AccessToken) as JwtSecurityToken;
         _ = int.TryParse(accessToken?.Claims.First(c => c.Type == "Id").Value, out int userId);
@@ -54,8 +62,11 @@ public class Authenticator
     }
 
 
-    // Verifies input credentials are correct with data stored in the Database
-    // Returns true for correct credentials
+    /// <summary>
+    /// Verifies input credentials are correct with data stored in the Database
+    /// </summary>
+    /// <param name="credentials">Credentials to validate</param>
+    /// <returns>User if credentials are correct</returns>
     public async Task<User?> VerifyCredentials(UserCredentials credentials)
     {
         User? user = await deliveryServiceContext.Users.FirstOrDefaultAsync(u => u.Email == credentials.Email);
@@ -64,16 +75,18 @@ public class Authenticator
     }
 
 
-    // Generates an access token
-    // Returns a jwt token containing user claims
+    /// <summary>
+    /// Generates an access token for a specific user
+    /// </summary>
+    /// <param name="user">User to generate token for</param>
+    /// <returns>JWT token containing appropriate claims to identify the user</returns>
     private string GenerateAccessToken(User user)
     {
-        byte[]? key = Encoding.ASCII.GetBytes(configurationManager["Jwt:Key"]);
-        if (key == null) return null;
+        byte[] key = Encoding.ASCII.GetBytes(configurationManager["Jwt:Key"]);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
-            // Payload for the token
+            // Payload for the token - adds user identity
             Subject = new ClaimsIdentity(new[] {
                 new Claim("Id", user.Id.ToString()),
                 new Claim(ClaimTypes.Email, user.Email),
@@ -90,8 +103,10 @@ public class Authenticator
     }
 
 
-    // Generates a refresh token
-    // Returns a Base64 encoded cryptographically strong random sequence of values
+    /// <summary>
+    /// Generates a refresh token
+    /// </summary>
+    /// <returns>Base64 cryptographically encoded refresh token</returns>
     private static string GenerateRefreshToken()
     {
         byte[] randomNumber = new byte[REFRESH_TOKEN_LENGTH];
@@ -103,8 +118,15 @@ public class Authenticator
 
     // Will save provided refresh token to user's record in the database
     // Returns true upon success and false upon failure
+    /// <summary>
+    /// Saves user's refresh token to the database
+    /// </summary>
+    /// <param name="user">The user who the refresh token was generated for</param>
+    /// <param name="refreshToken">Generated refresh token</param>
+    /// <returns>Whether it was completed successfully</returns>
     private async Task<bool> SaveRefreshToken(User user, string refreshToken)
     {
+        // Update user model with new info
         user.RefreshToken = refreshToken;
         user.TokenExpiration = DateTime.UtcNow.AddDays(REFRESH_TOKEN_EXPIRATION);
         deliveryServiceContext.Update(user);
@@ -121,9 +143,14 @@ public class Authenticator
     }
 
 
-    // Returns true if refresh token is valid for a user
+    /// <summary>
+    /// Checks whether refresh token is valid
+    /// </summary>
+    /// <param name="user">User who the refresh token was supplied by</param>
+    /// <param name="refreshToken">Refresh token to check</param>
+    /// <returns>Whether it was valid</returns>
     private static bool IsRefreshTokenValid(User user, string refreshToken)
     {
-        return user.RefreshToken == refreshToken && user.TokenExpiration.Subtract(DateTime.Now).TotalSeconds >= 0;
+        return user.RefreshToken == refreshToken && DateTime.Now.Subtract(user.TokenExpiration).TotalSeconds >= 0;
     }
 }
