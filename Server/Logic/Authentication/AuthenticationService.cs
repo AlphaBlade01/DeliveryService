@@ -116,8 +116,6 @@ public class AuthenticationService
     }
 
 
-    // Will save provided refresh token to user's record in the database
-    // Returns true upon success and false upon failure
     /// <summary>
     /// Saves user's refresh token to the database
     /// </summary>
