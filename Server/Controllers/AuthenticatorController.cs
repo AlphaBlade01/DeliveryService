@@ -12,34 +12,32 @@ namespace Server.Controllers
     [Route("[controller]")]
     public class AuthenticatorController : Controller
     {
-        Authenticator authenticator;
+        AuthenticationService authenticator;
         DeliveryServiceContext deliveryServiceContext;
 
-        public AuthenticatorController(Authenticator authenticator, DeliveryServiceContext deliveryServiceContext) { 
+        public AuthenticatorController(AuthenticationService authenticator, DeliveryServiceContext deliveryServiceContext) { 
             this.authenticator = authenticator;
             this.deliveryServiceContext = deliveryServiceContext;
         }
 
         [HttpGet("GetToken")]
-        public async Task<IActionResult> Index(int? userId)
+        public async Task<IActionResult> GetToken(int? userId)
         {
             if (userId == null) return BadRequest(); // Ensure all parameters are specified
 
             User user = deliveryServiceContext.Users.First(x => x.Id == userId);
             Tokens? tokens = await authenticator.CreateToken(user);
 
-            if (tokens != null)
-                HttpContext.Response.Cookies.Append("jwt", tokens.AccessToken);
+            if (tokens != null) // Add cookie to Set-Cookie header under "jwt" key
+                HttpContext.Response.Cookies.Append("jwt", tokens.AccessToken); 
 
-            return Ok();
+            return Ok(); // Status code 200
         }
 
-        [HttpPost("CustomerTest")]
-        [RequiresRole(Role.Customer)]
-        public IActionResult TestCustomer()
+        [HttpPost("AuthorisationTest")]
+        public IActionResult AuthorisationTest()
         {
-            Debug.WriteLine("Customer let through");
-            return Ok();
+            return Ok("Authorised"); // status code 200
         }
     }
 }
