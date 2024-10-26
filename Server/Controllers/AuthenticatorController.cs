@@ -21,23 +21,24 @@ namespace Server.Controllers
         }
 
         [HttpGet("GetToken")]
-        public async Task<IActionResult> GetToken(int? userId)
+        public async Task<IActionResult> Index(int? userId)
         {
             if (userId == null) return BadRequest(); // Ensure all parameters are specified
 
             User user = deliveryServiceContext.Users.First(x => x.Id == userId);
             Tokens? tokens = await authenticator.CreateToken(user);
 
-            if (tokens != null) // Add cookie to Set-Cookie header under "jwt" key
-                HttpContext.Response.Cookies.Append("jwt", tokens.AccessToken); 
+            if (tokens != null)
+                HttpContext.Response.Cookies.Append("jwt", tokens.AccessToken);
 
-            return Ok(); // Status code 200
+            return Ok();
         }
 
         [HttpPost("AuthorisationTest")]
+        [RequiresRoles([Role.Manager])]
         public IActionResult AuthorisationTest()
         {
-            return Ok("Authorised"); // status code 200
+            return Ok();
         }
     }
 }
