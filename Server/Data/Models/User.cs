@@ -4,9 +4,9 @@ namespace Server.Data.Models;
 
 public enum Role
 {
-    Customer,
-    Driver,
-    Manager
+    Customer, // 0
+    Driver, // 1
+    Manager // 2
 }
 
 public class User
