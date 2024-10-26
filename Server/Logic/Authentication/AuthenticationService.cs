@@ -11,7 +11,7 @@ using System.Text;
 
 namespace Server.Logic.Authentication;
 
-public class Authenticator
+public class AuthenticationService
 {
     private const int REFRESH_TOKEN_LENGTH = 32; // length of refresh token in bytes
     private const int REFRESH_TOKEN_EXPIRATION = 1; // after how many days the refresh token will be expired
@@ -21,7 +21,7 @@ public class Authenticator
     private readonly IConfiguration configurationManager;
     private readonly JwtSecurityTokenHandler tokenHandler;
 
-    public Authenticator(DeliveryServiceContext deliveryServiceContext, IConfiguration configurationManager)
+    public AuthenticationService(DeliveryServiceContext deliveryServiceContext, IConfiguration configurationManager)
     {
         this.deliveryServiceContext = deliveryServiceContext;
         this.configurationManager = configurationManager;
@@ -82,17 +82,17 @@ public class Authenticator
     /// <returns>JWT token containing appropriate claims to identify the user</returns>
     private string GenerateAccessToken(User user)
     {
-        byte[] key = Encoding.ASCII.GetBytes(configurationManager["Jwt:Key"]);
+        byte[] key = Encoding.ASCII.GetBytes(configurationManager["Jwt:Key"]); // Get custom set jwt key
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             // Payload for the token - adds user identity
             Subject = new ClaimsIdentity(new[] {
-                new Claim("Id", user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role.ToString())
+                new Claim("id", user.Id.ToString()),
+                new Claim("email", user.Email),
+                new Claim("role", user.Role.ToString())
             }),
-            Expires = DateTime.UtcNow.AddMinutes(ACCESS_TOKEN_EXPIRATION),
+            Expires = DateTime.UtcNow.AddMinutes(ACCESS_TOKEN_EXPIRATION), // Set to expire after set time has passed
             Issuer = configurationManager["Jwt:Issuer"],
             Audience = configurationManager["Jwt:Audience"],
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
