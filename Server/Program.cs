@@ -33,7 +33,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 builder.Services.AddAuthorization();
-builder.Services.AddScoped<Authenticator>(); // Registers the authenticator class as a singleton service
+builder.Services.AddScoped<AuthenticationService>(); // Registers the authenticator class as a singleton service
 
 var app = builder.Build();
 
