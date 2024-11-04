@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Server.Data.Models;
-using Server.Logic.Authentication;
 using Server.Logic.Authentication.Models;
 using Server.Logic.Authentication.Attributes;
+using Server.Logic.Services;
 
 namespace Server.Controllers;
 

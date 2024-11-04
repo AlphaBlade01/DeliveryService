@@ -9,7 +9,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Server.Logic.Authentication;
+namespace Server.Logic.Services;
 
 public class AuthenticationService
 {
@@ -40,7 +40,7 @@ public class AuthenticationService
         string refreshToken = GenerateRefreshToken();
 
         await SaveRefreshToken(user, refreshToken);
-        
+
         return new Tokens { AccessToken = accessToken, RefreshToken = refreshToken };
     }
 
@@ -133,7 +133,8 @@ public class AuthenticationService
         {
             await deliveryServiceContext.SaveChangesAsync();
             return true;
-        } catch (Exception ex)
+        }
+        catch (Exception ex)
         {
             Debug.WriteLine(ex);
             return false;
