@@ -34,7 +34,7 @@ public class AuthenticationService
     /// </summary>
     /// <param name="user">The user to generate token pairs for</param>
     /// <returns>Access & Refresh tokens</returns>
-    public async Task<Tokens?> CreateToken(User user)
+    public async Task<Tokens> CreateToken(User user)
     {
         string accessToken = GenerateAccessToken(user);
         string refreshToken = GenerateRefreshToken();
