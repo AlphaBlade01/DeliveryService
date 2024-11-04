@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Server.Data.Contexts;
-using Server.Logic.Authentication;
+using Server.Logic.Services;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
