@@ -15,6 +15,8 @@ namespace Server.Logic.Authentication.Attributes;
 [AttributeUsage(AttributeTargets.Method)]
 public class RequiresRoles : Attribute, IAuthorizationFilter
 {
+    private const string ACCESS_TOKEN_KEY = "access";
+
     private JwtSecurityTokenHandler tokenHandler = new();
     private readonly Role[] requiredRoles;
 
@@ -26,7 +28,7 @@ public class RequiresRoles : Attribute, IAuthorizationFilter
     public void OnAuthorization(AuthorizationFilterContext context)
     {
         StringValues cookies = context.HttpContext.Request.Headers.Cookie; // Get cookie headers
-        string? rawJwt = cookies.FirstOrDefault(c => c.StartsWith("jwt"))?.Remove(0, 4); // Fetch jwt cookie
+        string? rawJwt = cookies.FirstOrDefault(c => c.StartsWith(ACCESS_TOKEN_KEY))?.Remove(0, ACCESS_TOKEN_KEY.Length + 1); // Fetch jwt cookie
 
         if (rawJwt == null) // If no cookie is set
         {
