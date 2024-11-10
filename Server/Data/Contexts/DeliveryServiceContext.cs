@@ -11,4 +11,23 @@ public class DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> opt
     public DbSet<User> Users { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<Product> Products { get; set; }
+
+    /// <summary>
+    /// Proxy for executing sql with error handling
+    /// </summary>
+    /// <param name="sql">SQL code to execute</param>
+    /// <returns>Success</returns>
+    public async Task<bool> ExecuteSQL(string sql)
+    {
+        try
+        { // Try executing the sql
+            await Database.ExecuteSqlRawAsync(sql);
+            return true;
+        }
+        catch (Exception ex)
+        { // Write exception to console if thrown
+            Console.WriteLine(ex.ToString());
+            return false;
+        }
+    }
 }
