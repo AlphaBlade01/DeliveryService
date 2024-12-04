@@ -24,8 +24,8 @@ public class CustomerController : Controller
     [HttpGet]
     public IActionResult GetOrders(int id)
     {
-        string query = $"SELECT * FROM \"Orders\" WHERE CustomerId = {id}";
-        IQueryable<Order> orders = deliveryServiceContext.Database.SqlQueryRaw<Order>(query);
+        string query = $"SELECT * FROM \"Orders\" WHERE \"CustomerId\" = {id}";
+        IQueryable<Order> orders = deliveryServiceContext.Orders.FromSqlRaw(query);
         return Ok(orders);
     }
 
@@ -37,8 +37,8 @@ public class CustomerController : Controller
     [HttpGet]
     public IActionResult GetDetails(int id)
     {
-        string query = $"SELECT * FROM \"Customers\" WHERE Id = {id}";
-        Customer customer = deliveryServiceContext.Database.SqlQueryRaw<Customer>(query).First();
+        string query = $"SELECT * FROM \"Customers\" WHERE \"CustomerId\" = {id}";
+        Customer customer = deliveryServiceContext.Customers.FromSqlRaw(query).First();
         return Ok(customer);
     }
 
