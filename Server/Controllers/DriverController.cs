@@ -2,6 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Data.Contexts;
 using Server.Data.Models;
+using Server.Logic.Authentication.Attributes;
+using Server.Logic.Driver.Models;
+using Server.Logic.Services;
+using System.Security.Claims;
 
 namespace Server.Controllers;
 
@@ -10,10 +14,16 @@ namespace Server.Controllers;
 public class DriverController : Controller
 {
     DeliveryServiceContext deliveryServiceContext;
+    DriverService driverService;
+    AuthenticationService authenticationService;
 
-    public DriverController(DeliveryServiceContext deliveryServiceContext)
+    public DriverController(DeliveryServiceContext deliveryServiceContext,
+        DriverService driverService,
+        AuthenticationService authenticationService)
     {
         this.deliveryServiceContext = deliveryServiceContext;
+        this.driverService = driverService;
+        this.authenticationService = authenticationService;
     }
 
     /// <summary>
@@ -66,5 +76,18 @@ public class DriverController : Controller
         string query = $"SELECT * FROM \"Orders\" WHERE \"DriverId\" = {driverId}";
         IQueryable<Order> orders = deliveryServiceContext.Database.SqlQueryRaw<Order>(query);
         return Ok(orders);
+    }
+
+    /// <summary>
+    /// Updates the server's records of the driver's location
+    /// </summary>
+    /// <param name="location">Updated location</param>
+    [HttpPost]
+    [RequiresRoles([Role.Driver])]
+    public IActionResult UpdateLocation([FromBody] Location location)
+    {
+        int userId = authenticationService.GetUserIdFromContext(HttpContext);
+        driverService.UpdateLocation(userId, location);
+        return Ok();
     }
 }
