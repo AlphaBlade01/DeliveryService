@@ -5,6 +5,7 @@ using Server.Data.Models;
 using Server.Logic.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 
 namespace Server.Logic.Authentication.Attributes;
 
@@ -23,14 +24,16 @@ public class RequiresRoles : Attribute, IAuthorizationFilter
     {
         string accessKey = AuthenticationService.ACCESS_TOKEN_KEY;
         StringValues cookies = context.HttpContext.Request.Headers.Cookie; // Get cookie headers
-        string? rawJwt = cookies.FirstOrDefault(c => c.StartsWith(accessKey))?.Remove(0, accessKey.Length + 1); // Fetch jwt cookie
+        string? cookie = cookies[0];
+        Regex regex = new("access=([^;]+)");
 
-        if (rawJwt == null) // If no cookie is set
+        if (cookie == null || !regex.IsMatch(cookie)) // If no cookie is set
         {
             context.Result = new UnauthorizedObjectResult("Unauthenticated"); // Responds with 401
             return;
         }
 
+        string? rawJwt = regex.Match(cookie).Groups[1].Value; // Fetch jwt cookie
         JwtSecurityToken jwtToken = tokenHandler.ReadJwtToken(rawJwt);
         Claim? roleClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == "role");
         
