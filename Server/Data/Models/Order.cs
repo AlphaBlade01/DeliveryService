@@ -19,7 +19,7 @@ public class Order
     public int Id { get; set; }
     public int ProductId { get; set; }
     public int CustomerId { get; set; }
-    public int DriverId { get; set; }
+    public int? DriverId { get; set; }
     public OrderStatus Status { get; set; }
     public float TotalCost { get; set; }
     public DateTime PlacementDate { get; set; }

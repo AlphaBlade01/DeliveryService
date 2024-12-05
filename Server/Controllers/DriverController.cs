@@ -1,0 +1,70 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Server.Data.Contexts;
+using Server.Data.Models;
+
+namespace Server.Controllers;
+
+[ApiController]
+[Route("[controller]/[action]")]
+public class DriverController : Controller
+{
+    DeliveryServiceContext deliveryServiceContext;
+
+    public DriverController(DeliveryServiceContext deliveryServiceContext)
+    {
+        this.deliveryServiceContext = deliveryServiceContext;
+    }
+
+    /// <summary>
+    /// Assigns a driver to the specified order
+    /// </summary>
+    /// <param name="driverId">Driver to be assigned to the order</param>
+    /// <param name="orderId">Order to be assigned the driver</param>
+    [HttpPost]
+    public async Task<IActionResult> AssignOrder(int driverId, int orderId)
+    {
+        string query = $"UPDATE \"Orders\" SET \"DriverId\" = {driverId} WHERE \"Id\" = {orderId}";
+        bool success = await deliveryServiceContext.ExecuteSQL(query);
+        return success ? Ok() : NotFound();
+    }
+
+    /// <summary>
+    /// Gets details of specified driver
+    /// </summary>
+    /// <param name="driverId">ID of driver to fetch</param>
+    /// <returns>Driver details</returns>
+    [HttpGet]
+    public IActionResult GetDriverDetails(int driverId)
+    {
+        string query = $"SELECT * FROM \"Drivers\" WHERE Id = ${driverId}";
+        Driver driver = deliveryServiceContext.Database.SqlQueryRaw<Driver>(query).First();
+        return Ok(driver);
+    }
+
+    /// <summary>
+    /// Creates driver with specified info
+    /// </summary>
+    /// <param name="userId">userid of driver</param>
+    /// <param name="vehicleReg">vehicle reg of driver</param>
+    [HttpPost]
+    public async Task<IActionResult> CreateDriver(int userId, int vehicleReg)
+    {
+        string query = $"INSERT INTO \"Drivers\" (\"UserId\", \"VehicleReg\") VALUES ({userId},{vehicleReg})";
+        bool success = await deliveryServiceContext.ExecuteSQL(query);
+        return success ? Ok() : StatusCode(500);
+    }
+
+    /// <summary>
+    /// Gets orders assigned for driver
+    /// </summary>
+    /// <param name="driverId">id of driver</param>
+    /// <returns>list of orders</returns>
+    [HttpGet]
+    public IActionResult GetAssignedOrders(int driverId)
+    {
+        string query = $"SELECT * FROM \"Orders\" WHERE \"DriverId\" = {driverId}";
+        IQueryable<Order> orders = deliveryServiceContext.Database.SqlQueryRaw<Order>(query);
+        return Ok(orders);
+    }
+}
