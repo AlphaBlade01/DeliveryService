@@ -19,6 +19,9 @@ namespace Server.Logic.Services
         public void ConnectCustomer(int customerId, CustomerWebhook customerWebhook)
         {
             connectedCustomers.Add(customerId, customerWebhook);
+
+            bool found = connectedDrivers.TryGetValue(customerWebhook.DriverId, out Location? location);
+            if (found) SendLocation(customerWebhook, location);
         }
 
         public void DisconnectCustomer(int customerId)
@@ -32,14 +35,19 @@ namespace Server.Logic.Services
 
             foreach (CustomerWebhook webhook in connectedCustomers.Values.Where(c => c.DriverId == driverId))
             {
-                string content = JsonSerializer.Serialize(location);
-                httpClient.PostAsync(webhook.CallbackUrl, new StringContent(content));
+                SendLocation(webhook, location);
             }
         }
 
         public void UpdateLocation(int driverId, Location location)
         {
             connectedDrivers[driverId] = location;
+        }
+
+        private void SendLocation(CustomerWebhook webhook, Location location)
+        {
+            string content = JsonSerializer.Serialize(location);
+            httpClient.PostAsync(webhook.CallbackUrl, new StringContent(content));
         }
     }
 }
