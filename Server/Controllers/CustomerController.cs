@@ -2,6 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Data.Contexts;
 using Server.Data.Models;
+using Server.Logic.Authentication.Attributes;
+using Server.Logic.Authentication.Models;
+using Server.Logic.Services;
 
 namespace Server.Controllers;
 
@@ -10,10 +13,12 @@ namespace Server.Controllers;
 public class CustomerController : Controller
 {
     private DeliveryServiceContext deliveryServiceContext;
+    public DriverService driverService;
 
-    public CustomerController(DeliveryServiceContext deliveryServiceContext)
+    public CustomerController(DeliveryServiceContext deliveryServiceContext, DriverService driverService)
     {
         this.deliveryServiceContext = deliveryServiceContext;
+        this.driverService = driverService;
     }
 
     /// <summary>
@@ -53,5 +58,30 @@ public class CustomerController : Controller
         string query = $"INSERT INTO \"Customers\" (\"UserId\", \"Address\") VALUES ({userId},{address})";
         bool success = await deliveryServiceContext.ExecuteSQL(query);
         return success ? Ok() : StatusCode(500);
+    }
+
+    /// <summary>
+    /// Connects customer's webhook to driver tracking
+    /// </summary>
+    /// <param name="webhook">Webhook to connect</param>
+    [RequiresRoles([Role.Customer])]
+    [HttpPost]
+    public IActionResult TrackLocation([FromBody] CustomerWebhook webhook)
+    {
+        int customerId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        driverService.ConnectCustomer(customerId, webhook);
+        return Ok();
+    }
+
+    /// <summary>
+    /// Disconnects customer from driver tracking
+    /// </summary>
+    [RequiresRoles([Role.Customer])]
+    [HttpPost]
+    public IActionResult DisconnectTracking()
+    {
+        int customerId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        driverService.DisconnectCustomer(customerId);
+        return Ok();
     }
 }
