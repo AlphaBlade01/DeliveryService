@@ -25,13 +25,12 @@ public class AuthenticationService
 
     private readonly DeliveryServiceContext deliveryServiceContext;
     private readonly IConfiguration configurationManager;
-    private readonly JwtSecurityTokenHandler tokenHandler;
+    private static readonly JwtSecurityTokenHandler tokenHandler = new();
 
     public AuthenticationService(DeliveryServiceContext deliveryServiceContext, IConfiguration configurationManager)
     {
         this.deliveryServiceContext = deliveryServiceContext;
         this.configurationManager = configurationManager;
-        tokenHandler = new JwtSecurityTokenHandler();
     }
 
 
@@ -85,7 +84,7 @@ public class AuthenticationService
     /// </summary>
     /// <param name="context">http context of the request</param>
     /// <returns>user id of authenticated user</returns>
-    public int GetUserIdFromContext(HttpContext context)
+    public static int GetUserIdFromContext(HttpContext context)
     {
         string rawToken = context.Request.Cookies.First(c => c.Key == ACCESS_TOKEN_KEY).Value;
         JwtSecurityToken token = tokenHandler.ReadJwtToken(rawToken);
