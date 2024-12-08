@@ -1,4 +1,4 @@
-﻿namespace Server.Logic.Authentication.Models;
+﻿namespace Server.Logic.Driver.Models;
 
 public class CustomerWebhook
 {
