@@ -24,7 +24,7 @@ public class RequiresRoles : Attribute, IAuthorizationFilter
     {
         string accessKey = AuthenticationService.ACCESS_TOKEN_KEY;
         StringValues cookies = context.HttpContext.Request.Headers.Cookie; // Get cookie headers
-        string? cookie = cookies[0];
+        string? cookie = cookies.FirstOrDefault();
         Regex regex = new("access=([^;]+)");
 
         if (cookie == null || !regex.IsMatch(cookie)) // If no cookie is set
