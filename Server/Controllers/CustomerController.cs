@@ -3,8 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Server.Data.Contexts;
 using Server.Data.Models;
 using Server.Logic.Authentication.Attributes;
-using Server.Logic.Authentication.Models;
+using Server.Logic.Driver.Models;
 using Server.Logic.Services;
+using System.Text.RegularExpressions;
 
 namespace Server.Controllers;
 
@@ -53,6 +54,7 @@ public class CustomerController : Controller
     /// <param name="userId">Customer's userId</param>
     /// <param name="address">Customer's address</param>
     [HttpPost]
+    [RequiresRoles([Role.Manager])]
     public async Task<IActionResult> Create(int userId, string address)
     {
         string query = $"INSERT INTO \"Customers\" (\"UserId\", \"Address\") VALUES ({userId},{address})";
@@ -68,8 +70,14 @@ public class CustomerController : Controller
     [HttpPost]
     public IActionResult TrackLocation([FromBody] CustomerWebhook webhook)
     {
+        // Ensure URL is in the correct format (either domain name or ip address)
+        Regex urlPattern = new(@"https?:\/\/(([a-z]+\.){1,2}[a-z]+)|(([0-9]+\.){3}[0-9]+)\/[^\s]*\/");
+        if (!urlPattern.IsMatch(webhook.CallbackUrl))
+            return BadRequest("Url must be in the form http://www.example.com/ or http://192.168.0.1/");
+
+        // Connect customer to the driver service
         int customerId = AuthenticationService.GetUserIdFromContext(HttpContext);
-        driverService.ConnectCustomer(customerId, webhook);
+        //driverService.ConnectCustomer(customerId, webhook);
         return Ok();
     }
 
@@ -80,6 +88,7 @@ public class CustomerController : Controller
     [HttpPost]
     public IActionResult DisconnectTracking()
     {
+        // Disconnect customer from driver service
         int customerId = AuthenticationService.GetUserIdFromContext(HttpContext);
         driverService.DisconnectCustomer(customerId);
         return Ok();
