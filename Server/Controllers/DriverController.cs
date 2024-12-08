@@ -15,7 +15,6 @@ public class DriverController : Controller
 {
     DeliveryServiceContext deliveryServiceContext;
     DriverService driverService;
-    AuthenticationService authenticationService;
 
     public DriverController(DeliveryServiceContext deliveryServiceContext,
         DriverService driverService,
@@ -23,7 +22,6 @@ public class DriverController : Controller
     {
         this.deliveryServiceContext = deliveryServiceContext;
         this.driverService = driverService;
-        this.authenticationService = authenticationService;
     }
 
     /// <summary>
@@ -32,6 +30,7 @@ public class DriverController : Controller
     /// <param name="driverId">Driver to be assigned to the order</param>
     /// <param name="orderId">Order to be assigned the driver</param>
     [HttpPost]
+    [RequiresRoles([Role.Manager])]
     public async Task<IActionResult> AssignOrder(int driverId, int orderId)
     {
         string query = $"UPDATE \"Orders\" SET \"DriverId\" = {driverId} WHERE \"Id\" = {orderId}";
@@ -58,6 +57,7 @@ public class DriverController : Controller
     /// <param name="userId">userid of driver</param>
     /// <param name="vehicleReg">vehicle reg of driver</param>
     [HttpPost]
+    [RequiresRoles([Role.Manager])]
     public async Task<IActionResult> CreateDriver(int userId, int vehicleReg)
     {
         string query = $"INSERT INTO \"Drivers\" (\"UserId\", \"VehicleReg\") VALUES ({userId},{vehicleReg})";
@@ -86,8 +86,25 @@ public class DriverController : Controller
     [RequiresRoles([Role.Driver])]
     public IActionResult UpdateLocation([FromBody] Location location)
     {
-        int userId = authenticationService.GetUserIdFromContext(HttpContext);
+        // If latitude or longitude is out of bounds then error
+        if (Math.Abs(location.Latitude) > 90 || Math.Abs(location.Longitude) > 180)
+            return BadRequest();
+
+        // Forward location to driver service
+        int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
         driverService.UpdateLocation(userId, location);
+        return Ok();
+    }
+
+    /// <summary>
+    /// Disconnects driver from driver service
+    /// </summary>
+    [HttpPost]
+    [RequiresRoles([Role.Driver])]
+    public IActionResult Disconnect()
+    {
+        int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        driverService.DisconnectDriver(userId);
         return Ok();
     }
 }
