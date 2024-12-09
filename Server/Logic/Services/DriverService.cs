@@ -83,6 +83,12 @@ public class DriverService
     private void SendLocation(CustomerWebhook webhook, Location location)
     {
         string content = JsonSerializer.Serialize(location);
-        httpClient.PostAsync(webhook.CallbackUrl, new StringContent(content));
+        try
+        {
+            httpClient.PostAsync(webhook.CallbackUrl, new StringContent(content));
+        } catch (Exception e)
+        {
+            Console.WriteLine("Customer disconnected");
+        }
     }
 }
