@@ -30,8 +30,8 @@ public class CustomerController : Controller
     [HttpGet]
     public IActionResult GetOrders(int id)
     {
-        string query = $"SELECT * FROM \"Orders\" WHERE CustomerId = {id}";
-        IQueryable<Order> orders = deliveryServiceContext.Database.SqlQueryRaw<Order>(query);
+        string query = $"SELECT * FROM \"Orders\" WHERE \"CustomerId\" = {id}";
+        IQueryable<Order> orders = deliveryServiceContext.Orders.FromSqlRaw(query);
         return Ok(orders);
     }
 
@@ -43,8 +43,8 @@ public class CustomerController : Controller
     [HttpGet]
     public IActionResult GetDetails(int id)
     {
-        string query = $"SELECT * FROM \"Customers\" WHERE Id = {id}";
-        Customer customer = deliveryServiceContext.Database.SqlQueryRaw<Customer>(query).First();
+        string query = $"SELECT * FROM \"Customers\" WHERE \"CustomerId\" = {id}";
+        Customer? customer = deliveryServiceContext.Customers.FromSqlRaw(query).FirstOrDefault();
         return Ok(customer);
     }
 
@@ -57,7 +57,7 @@ public class CustomerController : Controller
     [RequiresRoles([Role.Manager])]
     public async Task<IActionResult> Create(int userId, string address)
     {
-        string query = $"INSERT INTO \"Customers\" (\"UserId\", \"Address\") VALUES ({userId},{address})";
+        string query = $"INSERT INTO \"Customers\" (\"UserId\", \"Address\") VALUES ({userId},'{address}')";
         bool success = await deliveryServiceContext.ExecuteSQL(query);
         return success ? Ok() : StatusCode(500);
     }
@@ -71,13 +71,13 @@ public class CustomerController : Controller
     public IActionResult TrackLocation([FromBody] CustomerWebhook webhook)
     {
         // Ensure URL is in the correct format (either domain name or ip address)
-        Regex urlPattern = new(@"https?:\/\/(([a-z]+\.){1,2}[a-z]+)|(([0-9]+\.){3}[0-9]+)\/[^\s]*\/");
+        Regex urlPattern = new(@"https?:\/\/(([a-z]+\.){1,2}[a-z]+)|(([0-9]+\.){3}[0-9]+)(:\d*)?\/[^\s]*\/");
         if (!urlPattern.IsMatch(webhook.CallbackUrl))
             return BadRequest("Url must be in the form http://www.example.com/ or http://192.168.0.1/");
 
         // Connect customer to the driver service
         int customerId = AuthenticationService.GetUserIdFromContext(HttpContext);
-        //driverService.ConnectCustomer(customerId, webhook);
+        driverService.ConnectCustomer(customerId, webhook);
         return Ok();
     }
 
