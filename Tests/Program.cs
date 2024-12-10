@@ -6,8 +6,8 @@ namespace Tests;
 
 class Login
 {
-    public string email { get; set; }
-    public string password { get; set; }
+    public required string email { get; set; }
+    public required string password { get; set; }
 }
 
 public class Program
@@ -47,7 +47,7 @@ public class Program
             _ = ConnectCustomer(entry.Key, cookie);
         }
 
-        await Task.WhenAny(tasks);
+        await Task.WhenAll(tasks);
     }
 
     private static async Task<string> AuthenticateCustomer(Login login)
