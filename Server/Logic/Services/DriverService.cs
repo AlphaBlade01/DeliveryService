@@ -1,4 +1,5 @@
 ﻿using Server.Logic.Driver.Models;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace Server.Logic.Services;
@@ -6,8 +7,8 @@ namespace Server.Logic.Services;
 public class DriverService
 {
     private HttpClient httpClient = new();
-    private Dictionary<int, CustomerWebhook> connectedCustomers = [];
-    private Dictionary<int, Location> connectedDrivers = [];
+    private ConcurrentDictionary<int, CustomerWebhook> connectedCustomers = [];
+    private ConcurrentDictionary<int, Location> connectedDrivers = [];
 
     public DriverService() { }
 
@@ -18,7 +19,7 @@ public class DriverService
     /// <param name="customerWebhook">Customer's webhook</param>
     public void ConnectCustomer(int customerId, CustomerWebhook customerWebhook)
     {
-        connectedCustomers.Add(customerId, customerWebhook);
+        connectedCustomers[customerId] = customerWebhook;
 
         // Send current location record if found
         bool found = connectedDrivers.TryGetValue(customerWebhook.DriverId, out Location? location);
@@ -31,7 +32,7 @@ public class DriverService
     /// <param name="customerId">Customer's ID</param>
     public void DisconnectCustomer(int customerId)
     {
-        connectedCustomers.Remove(customerId);
+        connectedCustomers.Remove(customerId, out _);
     }
 
     /// <summary>
@@ -44,7 +45,7 @@ public class DriverService
         if (!connectedDrivers.TryGetValue(driverId, out Location? location)) return;
 
         // Send all of the driver's listeners the update
-        foreach (CustomerWebhook webhook in connectedCustomers.Values.Where(c => c.DriverId == driverId))
+        foreach (CustomerWebhook webhook in connectedCustomers.Values.Where(c => c != null && c.DriverId == driverId))
         {
             SendLocation(webhook, location);
         }
@@ -67,7 +68,7 @@ public class DriverService
     /// <param name="driverId">Driver's ID</param>
     public void DisconnectDriver(int driverId)
     {
-        connectedDrivers.Remove(driverId);
+        connectedDrivers.Remove(driverId, out _);
         // Notify driver's connected customers about disconnect by sending null
         foreach (CustomerWebhook webhook in connectedCustomers.Values.Where(c => c.DriverId == driverId))
         {
@@ -88,7 +89,7 @@ public class DriverService
             httpClient.PostAsync(webhook.CallbackUrl, new StringContent(content));
         } catch (Exception e)
         {
-            Console.WriteLine("Customer disconnected");
+            Console.WriteLine(e.ToString());
         }
     }
 }
