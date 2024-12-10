@@ -1,6 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.IdentityModel.Tokens;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.Internal;
 using Server.Data.Contexts;
+using Server.Data.Migrations;
 using Server.Data.Models;
 using Server.Logic.Authentication.Models;
 using System.Diagnostics;
@@ -13,19 +17,20 @@ namespace Server.Logic.Services;
 
 public class AuthenticationService
 {
+    public static string ACCESS_TOKEN_KEY = "access";
+
     private const int REFRESH_TOKEN_LENGTH = 32; // length of refresh token in bytes
     private const int REFRESH_TOKEN_EXPIRATION = 1; // after how many days the refresh token will be expired
     private const int ACCESS_TOKEN_EXPIRATION = 5; // time in minutes after the creation of an access token at which it will become invalidated
 
     private readonly DeliveryServiceContext deliveryServiceContext;
     private readonly IConfiguration configurationManager;
-    private readonly JwtSecurityTokenHandler tokenHandler;
+    private static readonly JwtSecurityTokenHandler tokenHandler = new();
 
     public AuthenticationService(DeliveryServiceContext deliveryServiceContext, IConfiguration configurationManager)
     {
         this.deliveryServiceContext = deliveryServiceContext;
         this.configurationManager = configurationManager;
-        tokenHandler = new JwtSecurityTokenHandler();
     }
 
 
@@ -74,6 +79,18 @@ public class AuthenticationService
         return null;
     }
 
+    /// <summary>
+    /// Fetches user id of authenticated user in a http request
+    /// </summary>
+    /// <param name="context">http context of the request</param>
+    /// <returns>user id of authenticated user</returns>
+    public static int GetUserIdFromContext(HttpContext context)
+    {
+        string rawToken = context.Request.Cookies.First(c => c.Key == ACCESS_TOKEN_KEY).Value;
+        JwtSecurityToken token = tokenHandler.ReadJwtToken(rawToken);
+        int userId = int.Parse(token.Claims.First(c => c.Type == "id").Value);
+        return userId;
+    }
 
     /// <summary>
     /// Generates an access token for a specific user

@@ -2,6 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Data.Contexts;
 using Server.Data.Models;
+using Server.Logic.Authentication.Attributes;
+using Server.Logic.Driver.Models;
+using Server.Logic.Services;
+using System.Security.Claims;
 
 namespace Server.Controllers;
 
@@ -10,10 +14,14 @@ namespace Server.Controllers;
 public class DriverController : Controller
 {
     DeliveryServiceContext deliveryServiceContext;
+    DriverService driverService;
 
-    public DriverController(DeliveryServiceContext deliveryServiceContext)
+    public DriverController(DeliveryServiceContext deliveryServiceContext,
+        DriverService driverService,
+        AuthenticationService authenticationService)
     {
         this.deliveryServiceContext = deliveryServiceContext;
+        this.driverService = driverService;
     }
 
     /// <summary>
@@ -22,6 +30,7 @@ public class DriverController : Controller
     /// <param name="driverId">Driver to be assigned to the order</param>
     /// <param name="orderId">Order to be assigned the driver</param>
     [HttpPost]
+    [RequiresRoles([Role.Manager])]
     public async Task<IActionResult> AssignOrder(int driverId, int orderId)
     {
         string query = $"UPDATE \"Orders\" SET \"DriverId\" = {driverId} WHERE \"Id\" = {orderId}";
@@ -48,6 +57,7 @@ public class DriverController : Controller
     /// <param name="userId">userid of driver</param>
     /// <param name="vehicleReg">vehicle reg of driver</param>
     [HttpPost]
+    [RequiresRoles([Role.Manager])]
     public async Task<IActionResult> CreateDriver(int userId, int vehicleReg)
     {
         string query = $"INSERT INTO \"Drivers\" (\"UserId\", \"VehicleReg\") VALUES ({userId},{vehicleReg})";
@@ -66,5 +76,38 @@ public class DriverController : Controller
         string query = $"SELECT * FROM \"Orders\" WHERE \"DriverId\" = {driverId}";
         IQueryable<Order> orders = deliveryServiceContext.Database.SqlQueryRaw<Order>(query);
         return Ok(orders);
+    }
+
+    /// <summary>
+    /// Updates the server's records of the driver's location
+    /// </summary>
+    /// <param name="location">Updated location</param>
+    [HttpPost]
+    [RequiresRoles([Role.Driver])]
+    public IActionResult UpdateLocation([FromBody] Location location)
+    {
+        // If latitude or longitude is out of bounds then error
+        if (Math.Abs(location.Latitude) > 90 || Math.Abs(location.Longitude) > 180)
+            return BadRequest();
+
+        // Forward location to driver service, fetching driverId from db using userId
+        int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        string query = $"SELECT * FROM \"Drivers\" WHERE \"UserId\" = {userId}";
+        int driverId = deliveryServiceContext.Drivers.FromSqlRaw(query).First().DriverId;
+        driverService.UpdateLocation(driverId, location);
+
+        return Ok();
+    }
+
+    /// <summary>
+    /// Disconnects driver from driver service
+    /// </summary>
+    [HttpPost]
+    [RequiresRoles([Role.Driver])]
+    public IActionResult Disconnect()
+    {
+        int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        driverService.DisconnectDriver(userId);
+        return Ok();
     }
 }
