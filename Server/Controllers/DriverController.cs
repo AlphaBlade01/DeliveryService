@@ -90,9 +90,12 @@ public class DriverController : Controller
         if (Math.Abs(location.Latitude) > 90 || Math.Abs(location.Longitude) > 180)
             return BadRequest();
 
-        // Forward location to driver service
+        // Forward location to driver service, fetching driverId from db using userId
         int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
-        driverService.UpdateLocation(userId, location);
+        string query = $"SELECT * FROM \"Drivers\" WHERE \"UserId\" = {userId}";
+        int driverId = deliveryServiceContext.Drivers.FromSqlRaw(query).First().DriverId;
+        driverService.UpdateLocation(driverId, location);
+
         return Ok();
     }
 
