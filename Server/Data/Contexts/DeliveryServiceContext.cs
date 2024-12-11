@@ -11,6 +11,8 @@ public class DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> opt
     public DbSet<User> Users { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<Product> Products { get; set; }
+    public DbSet<Message> Messages { get; set; }
+    public DbSet<Conversation> Conversations { get; set; }
 
     /// <summary>
     /// Proxy for executing sql with error handling
