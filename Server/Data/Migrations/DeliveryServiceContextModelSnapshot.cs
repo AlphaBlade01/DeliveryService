@@ -232,21 +232,21 @@ namespace Server.Data.Migrations
 
             modelBuilder.Entity("Server.Data.Models.Conversation", b =>
                 {
-                    b.HasOne("Server.Data.Models.Customer", "Customer")
+                    b.HasOne("Server.Data.Models.User", "CustomerUser")
                         .WithMany()
                         .HasForeignKey("CustomerUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Server.Data.Models.Driver", "Driver")
+                    b.HasOne("Server.Data.Models.User", "DriverUser")
                         .WithMany()
                         .HasForeignKey("DriverUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Customer");
+                    b.Navigation("CustomerUser");
 
-                    b.Navigation("Driver");
+                    b.Navigation("DriverUser");
                 });
 
             modelBuilder.Entity("Server.Data.Models.Customer", b =>

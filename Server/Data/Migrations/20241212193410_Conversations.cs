@@ -36,16 +36,16 @@ namespace Server.Data.Migrations
                 {
                     table.PrimaryKey("PK_Conversations", x => x.ConversationId);
                     table.ForeignKey(
-                        name: "FK_Conversations_Customers_CustomerUserId",
+                        name: "FK_Conversations_Users_CustomerUserId",
                         column: x => x.CustomerUserId,
-                        principalTable: "Customers",
-                        principalColumn: "CustomerId",
+                        principalTable: "Users",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Conversations_Drivers_DriverUserId",
+                        name: "FK_Conversations_Users_DriverUserId",
                         column: x => x.DriverUserId,
-                        principalTable: "Drivers",
-                        principalColumn: "DriverId",
+                        principalTable: "Users",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
