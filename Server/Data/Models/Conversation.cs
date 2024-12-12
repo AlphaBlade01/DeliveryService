@@ -7,11 +7,11 @@ public class Conversation
 {
     [Key]
     public int ConversationId { get; set; }
-    public int CustomerId { get; set; }
-    public int DriverId { get; set; }
+    public int CustomerUserId { get; set; }
+    public int DriverUserId { get; set; }
 
-    [ForeignKey(nameof(CustomerId))]
+    [ForeignKey(nameof(CustomerUserId))]
     public Customer Customer { get; set; }
-    [ForeignKey(nameof(DriverId))]
+    [ForeignKey(nameof(DriverUserId))]
     public Driver Driver { get; set; }
 }
