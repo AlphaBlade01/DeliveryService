@@ -19,7 +19,7 @@ public class ConversationController : Controller
     }
 
     [HttpPost]
-    [RequiresRoles([Role.Customer, Role.Manager])]
+    [RequiresRoles([Role.Customer, Role.Driver])]
     public async Task<IActionResult> SendMessage([FromBody] Message message)
     {
         // Fetch userId and forward to conversation service
@@ -29,7 +29,7 @@ public class ConversationController : Controller
     }
 
     [HttpPost]
-    [RequiresRoles([Role.Customer, Role.Manager])]
+    [RequiresRoles([Role.Customer, Role.Driver])]
     public IActionResult Connect([FromBody] Webhook webhook)
     {
         int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
