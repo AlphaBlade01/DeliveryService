@@ -11,7 +11,7 @@ public class Conversation
     public int DriverUserId { get; set; }
 
     [ForeignKey(nameof(CustomerUserId))]
-    public Customer Customer { get; set; }
+    public User CustomerUser { get; set; }
     [ForeignKey(nameof(DriverUserId))]
-    public Driver Driver { get; set; }
+    public User DriverUser { get; set; }
 }
