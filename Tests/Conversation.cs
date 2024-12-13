@@ -29,12 +29,14 @@ public class Conversation
 
     public static async Task Main()
     {
+        List<Task> tasks = [];
+
         // Store access token for each user and connect them to server
         Dictionary<int, string> userTokens = [];
         foreach (int userId in logins.Keys)
         {
             string token = await FetchToken(userId);
-            _ = StartListener(userId);
+            tasks.Add(Task.Run(async () => await StartListener(userId)));            
             await ConnectUser(userId, token);
             userTokens[userId] = token;
         }
@@ -44,6 +46,8 @@ public class Conversation
         {
             await SendMessage(userId, conversationId, userTokens[userId]);
         }
+
+        await Task.WhenAll(tasks);
     }
 
     static async Task<string> FetchToken(int userId)
