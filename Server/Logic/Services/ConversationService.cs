@@ -69,7 +69,7 @@ public class ConversationService
         if (conversation == null) return;
         if (conversation.CustomerUserId == userId)
             await SendToRecipient(conversation.DriverUserId, message);
-        else
+        else if (conversation.DriverUserId == userId)
             await SendToRecipient(conversation.CustomerUserId, message);
 
         // Add message to Messages table in database
