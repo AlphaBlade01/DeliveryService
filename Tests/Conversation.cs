@@ -14,7 +14,6 @@ public class Conversation
     private const string API_BASE_URL = "http://localhost:5206/";
     private const string TEST_BASE_URL = "http://127.0.0.1:9000/";
 
-    private static HttpClient httpClient = new();
     private static readonly Dictionary<int, Login> logins = new() {
         { 1, new Login() { email = "john@doe.com", password = "abcdef" } },
         { 2, new Login() { email = "jane@doe.com", password = "uvwxyz" } },
@@ -31,48 +30,53 @@ public class Conversation
     {
         List<Task> tasks = [];
 
-        // Store access token for each user and connect them to server
-        Dictionary<int, string> userTokens = [];
+        // Store authenticated client for each user and connect them to server
+        Dictionary<int, HttpClient> userClients = [];
         foreach (int userId in logins.Keys)
         {
-            string token = await FetchToken(userId);
+            HttpClient userClient = await FetchToken(userId);
             tasks.Add(Task.Run(async () => await StartListener(userId)));            
-            await ConnectUser(userId, token);
-            userTokens[userId] = token;
+            await ConnectUser(userId, userClient);
+            userClients[userId] = userClient;
         }
+        Console.Write("\n");
 
         // Run tests in order
         foreach (var (userId, conversationId) in tests)
         {
-            await SendMessage(userId, conversationId, userTokens[userId]);
+            _ = SendMessage(userId, conversationId, userClients[userId]);
+            await Task.Delay(1000); // Yield 1s before running next test
         }
 
-        await Task.WhenAll(tasks);
+        await Task.WhenAll(tasks); // Ensure program doesn't terminate
     }
 
-    static async Task<string> FetchToken(int userId)
+    static async Task<HttpClient> FetchToken(int userId)
     {
-        var res = await httpClient.PostAsync($"{API_BASE_URL}authentication/login/", 
+        // Fetch access token to authenticate http client
+        var httpClient = new HttpClient();
+        await httpClient.PostAsync($"{API_BASE_URL}authentication/login/",
             JsonContent.Create(logins[userId]));
-        string cookie = res.Headers.First(h => h.Key == "Set-Cookie").Value.First();
-        return cookie;
+        return httpClient;
     }
 
-    static async Task ConnectUser(int id, string token)
+    static async Task ConnectUser(int id, HttpClient httpClient)
     {
+        // Connect user to server using their id and client
         await httpClient.PostAsync(API_BASE_URL + "conversation/connect/", JsonContent.Create(new
         {
             CallbackUrl = TEST_BASE_URL + id + "/"
         }));
     }
     
-    static async Task SendMessage(int id, int conversationId, string token)
+    static async Task SendMessage(int id, int conversationId, HttpClient httpClient)
     {
+        // Send message from user with specified id to the specified conversation
+        Console.WriteLine($"User {id} sending to: Conversation {conversationId}");
         await httpClient.SendAsync(new()
         {
             Method = HttpMethod.Post,
             Content = JsonContent.Create(new { ConversationId = conversationId, Content = "Hello" }),
-            Headers = { { "Cookie", token } },
             RequestUri = new Uri(API_BASE_URL + "conversation/sendmessage")
         });
     }
@@ -80,7 +84,7 @@ public class Conversation
     static async Task StartListener(int id, HttpListener? httpListener = null)
     {
         if (httpListener == null)
-        {
+        { // Create a new listener if none passed through from previously running
             httpListener = new();
             httpListener.Prefixes.Add(TEST_BASE_URL + id + "/");
             httpListener.Start();
@@ -93,10 +97,12 @@ public class Conversation
             context = httpListener.GetContext();
         } while (context == null);
 
-        using StreamReader reader = new(context.Response.OutputStream);
+        // Read message content and output
+        using StreamReader reader = new(context.Request.InputStream);
         string response = reader.ReadToEnd();
         Console.WriteLine($"Response received by user id {id}:\n{response}\n");
 
+        // Restart listening for updates
         await StartListener(id, httpListener);
     }
 }
