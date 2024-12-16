@@ -78,7 +78,9 @@ public class Conversation
         await httpClient.SendAsync(new()
         {
             Method = HttpMethod.Post,
-            Content = JsonContent.Create(new { ConversationId = conversationId, Content = "Hello" }),
+            Content = JsonContent.Create(new {
+                ConversationId = conversationId, Content = $"Hello from {id}" 
+            }),
             RequestUri = new Uri(API_BASE_URL + "conversation/sendmessage")
         });
     }
