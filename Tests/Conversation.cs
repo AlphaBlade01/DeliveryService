@@ -11,9 +11,11 @@ namespace Tests;
 
 public class Conversation
 {
+    // Base URL for API and client listeners
     private const string API_BASE_URL = "http://localhost:5206/";
     private const string TEST_BASE_URL = "http://127.0.0.1:9000/";
 
+    // Credentials for each user
     private static readonly Dictionary<int, Login> logins = new() {
         { 1, new Login() { email = "john@doe.com", password = "abcdef" } },
         { 2, new Login() { email = "jane@doe.com", password = "uvwxyz" } },
