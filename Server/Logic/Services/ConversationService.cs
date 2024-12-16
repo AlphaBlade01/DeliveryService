@@ -68,12 +68,16 @@ public class ConversationService
         // Send to correct recipient based on sender's id & make sure conversation exists
         if (conversation == null) return;
         if (conversation.CustomerUserId == userId)
-            await SendToRecipient(conversation.DriverUserId, message);
+            _ = SendToRecipient(conversation.DriverUserId, message);
         else if (conversation.DriverUserId == userId)
-            await SendToRecipient(conversation.CustomerUserId, message);
+            _ = SendToRecipient(conversation.CustomerUserId, message);
 
         // Add message to Messages table in database
-        Data.Models.Message newMessage = new() { SenderId = userId, Content = message.Content };
+        Data.Models.Message newMessage = new() {
+            SenderId = userId, 
+            Content = message.Content, 
+            ConversationId = message.ConversationId 
+        };
         await SaveMessage(newMessage);
     }
 
