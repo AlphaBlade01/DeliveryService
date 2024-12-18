@@ -71,6 +71,7 @@ public class ConversationService
             _ = SendToRecipient(conversation.DriverUserId, message);
         else if (conversation.DriverUserId == userId)
             _ = SendToRecipient(conversation.CustomerUserId, message);
+        else return; // Sender ID not a participant of the conversation, so exit
 
         // Add message to Messages table in database
         Data.Models.Message newMessage = new() {
