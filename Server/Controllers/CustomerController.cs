@@ -28,7 +28,8 @@ public class CustomerController : Controller
     /// <param name="id">Customer's ID</param>
     /// <returns>List of orders</returns>
     [HttpGet]
-    public IActionResult GetOrders(int id)
+    [RequiresRoles([Role.Manager, Role.Customer])]
+    public IActionResult GetOrders(int? id)
     {
         string query = $"SELECT * FROM \"Orders\" WHERE \"CustomerId\" = {id}";
         IQueryable<Order> orders = deliveryServiceContext.Orders.FromSqlRaw(query);
@@ -41,6 +42,7 @@ public class CustomerController : Controller
     /// <param name="id">Customer's id</param>
     /// <returns>Customer details</returns>
     [HttpGet]
+    [RequiresRoles([Role.Manager, Role.Customer])]
     public IActionResult GetDetails(int id)
     {
         string query = $"SELECT * FROM \"Customers\" WHERE \"CustomerId\" = {id}";
