@@ -106,6 +106,7 @@ public class AuthenticationService
             // Payload for the token - adds user identity
             Subject = new ClaimsIdentity(new[] {
                 new Claim("id", user.Id.ToString()),
+                new Claim("name", user.Name.ToString()),
                 new Claim("email", user.Email),
                 new Claim("role", user.Role.ToString())
             }),
@@ -126,9 +127,12 @@ public class AuthenticationService
     /// <returns>Base64 cryptographically encoded refresh token</returns>
     private static string GenerateRefreshToken()
     {
+        // Generate a list of cryptographically strong random numbers
         byte[] randomNumber = new byte[REFRESH_TOKEN_LENGTH];
         using var rng = RandomNumberGenerator.Create();
         rng.GetBytes(randomNumber);
+
+        // Convert list to string and return
         return Convert.ToBase64String(randomNumber);
     }
 
@@ -147,7 +151,7 @@ public class AuthenticationService
         deliveryServiceContext.Update(user);
 
         try
-        {
+        { // Save changes and return whether it was successful
             await deliveryServiceContext.SaveChangesAsync();
             return true;
         }
