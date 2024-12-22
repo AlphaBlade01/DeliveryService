@@ -20,13 +20,15 @@
                      Margin="0, 0, 0, 40"
                      Grid.Row="1">
             <StackLayout>
-                <Label Text="Email"/>
+                <Label Text="Email"
+                       WidthRequest="300"/>
                 <Entry Placeholder="Enter email here"
                 WidthRequest="300"
                 Text="{Binding Email}"/>
             </StackLayout>
             <StackLayout>
-                <Label Text="Password"/>
+                <Label Text="Password"
+                       WidthRequest="300"/>
                 <Entry Placeholder="Enter password here"
                 WidthRequest="300"
                 IsPassword="True"
@@ -37,9 +39,7 @@
                     FontSize="Medium"
                     HeightRequest="45"
                     Command="{Binding SubmitLoginCommand}"/>
-            <Label Text="{Binding Status}" TextColor="DarkRed"/>
+            <Label Text="{Binding Status}" Style="{DynamicResource ErrorMessage}"/>
         </VerticalStackLayout>
     </Grid>
-
-    
 </ContentPage>

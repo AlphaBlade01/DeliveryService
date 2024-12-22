@@ -37,7 +37,7 @@
                     FontSize="Medium"
                     HeightRequest="45"
                     Command="{Binding SubmitLoginCommand}"/>
-            <Label Text="{Binding Status}" TextColor="DarkRed"/>
+            <Label Text="{Binding Status}" Style="{DynamicResource ErrorMessage}"/>
         </VerticalStackLayout>
     </Grid>
 
