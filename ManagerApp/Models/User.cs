@@ -17,6 +17,7 @@ public class User
 {
     public HttpClient HttpClient { get; set; }
     public string Name { get; set; }
+    public string Email { get; set; }
     public Role Role { get; set; }
     public DateTime TokenExpiration { get; set; }
     public string RefreshToken { get; set; }
@@ -28,6 +29,7 @@ public class User
     /// <returns>Whether token has expired or not</returns>
     public bool IsTokenValid()
     {
-        return DateTime.Now.Subtract(TokenExpiration).TotalSeconds > 0;
+        return TokenExpiration.Subtract(DateTime.Now).TotalSeconds > 0;
     }
 }
+
