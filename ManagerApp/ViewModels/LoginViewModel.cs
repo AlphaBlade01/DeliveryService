@@ -1,0 +1,48 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ManagerApp.Models;
+using ManagerApp.Services;
+using ManagerApp.Views;
+using System.Text.RegularExpressions;
+
+namespace ManagerApp.ViewModels;
+
+public partial class LoginViewModel : ObservableObject
+{
+    private AuthenticationService authenticationService;
+    private const string VALID_EMAIL_PATTERN = @"[a-z]+@[a-z]+\.[0-9]*[a-z]+";
+
+    [ObservableProperty]
+    public string email = "";
+    [ObservableProperty]
+    public string password = "";
+    [ObservableProperty]
+    public string status = "";
+
+    public LoginViewModel(AuthenticationService authenticationService)
+    {
+        this.authenticationService = authenticationService;
+    }
+
+
+    [RelayCommand]
+    public async Task SubmitLogin()
+    {
+        // Validate inputted email and exit if invalid
+        Regex regex = new(VALID_EMAIL_PATTERN);
+        if (!regex.IsMatch(Email))
+        {
+            Status = "Invalid email format. Please enter a valid email address.";
+            return;
+        }
+
+        // Authenticate credentials using authentication service
+        User? user = await authenticationService.Authenticate(Email, Password);
+
+        // Redirect to main App Shell if authenticated, otherwise error
+        if (user != null)
+            Application.Current.MainPage = new AppShell();
+        else
+            Status = "Invalid credentials. Please try again.";
+    }
+}
