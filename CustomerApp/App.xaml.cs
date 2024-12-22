@@ -1,5 +1,4 @@
-﻿using CustomerApp.ViewModels;
-using CustomerApp.Views;
+﻿using CustomerApp.Views;
 
 namespace CustomerApp
 {
