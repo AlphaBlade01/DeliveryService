@@ -43,8 +43,7 @@ public class AuthenticationService
     {
         // Hash password
         HttpClient client = new();
-        SHA256 sha256 = SHA256.Create();
-        byte[] hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(password));
 
         // Send http request to server and return null if no tokens received
         Tokens? tokens = await SendAuthenticationRequest(client, email, Convert.ToBase64String(hash));
