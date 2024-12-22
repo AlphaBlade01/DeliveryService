@@ -1,4 +1,6 @@
-﻿namespace CustomerApp
+﻿using CustomerApp.Views;
+
+namespace CustomerApp
 {
     public partial class AppShell : Shell
     {
