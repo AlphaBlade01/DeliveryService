@@ -10,7 +10,7 @@ namespace ManagerApp.ViewModels;
 public partial class LoginViewModel : ObservableObject
 {
     private AuthenticationService authenticationService;
-    private const string VALID_EMAIL_PATTERN = @"[a-z]+@[a-z]+\.[0-9]*[a-z]+";
+    private const string VALID_EMAIL_PATTERN = @"\S+@([a-z]|[0-9]|-)+\.[0-9]*[a-z]+";
 
     [ObservableProperty]
     public string email = "";
@@ -28,11 +28,16 @@ public partial class LoginViewModel : ObservableObject
     [RelayCommand]
     public async Task SubmitLogin()
     {
-        // Validate inputted email and exit if invalid
+        // Validate inputted email & password and exit if invalid
         Regex regex = new(VALID_EMAIL_PATTERN);
         if (!regex.IsMatch(Email))
         {
             Status = "Invalid email format. Please enter a valid email address.";
+            return;
+        }
+        if (Password.Trim().Length == 0)
+        {
+            Status = "Please enter a password.";
             return;
         }
 
@@ -41,7 +46,10 @@ public partial class LoginViewModel : ObservableObject
 
         // Redirect to main App Shell if authenticated, otherwise error
         if (user != null)
-            Application.Current.MainPage = new AppShell();
+            if (user.Role == AuthenticationService.REQUIRED_ROLE)
+                Application.Current.MainPage = new AppShell();
+            else
+                Status = "Incorrect type of user. Please try again.";
         else
             Status = "Invalid credentials. Please try again.";
     }
