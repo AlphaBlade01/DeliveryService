@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DriverApp.Views.Chat"
+             xmlns:viewmodels="clr-namespace:DriverApp.ViewModels"
+             xmlns:models="clr-namespace:DriverApp.Models"
+             x:DataType="{x:Type viewmodels:ChatViewModel}"
+             Title="Chat">
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="4*, *">
+            <Label Text="{Binding Conversation.RecipientName}" FontSize="24"
+                   VerticalOptions="Center" HorizontalOptions="Center"/>
+        </Grid>
+    </Shell.TitleView>
+    <Grid RowDefinitions="*, auto, auto" ColumnDefinitions="*, auto" Padding="20" ColumnSpacing="10">
+        <ScrollView Grid.ColumnSpan="2" Grid.Row="0">
+            <CollectionView ItemsSource="{Binding Conversation.Messages}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Type models:Message}">
+                        <Label Margin="0, 0, 0, 10" FontSize="16">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span FontAttributes="Bold" Text="{Binding SenderName, StringFormat='{0}: '}"/>
+                                    <Span Text="{Binding Content}"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </ScrollView>
+        <ScrollView Orientation="Horizontal" Grid.ColumnSpan="2" Grid.Row="1">
+            <CollectionView ItemsSource="{Binding QuickChats}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Type x:String}">
+                        <Frame Margin="5" Padding="10, 5">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ChatViewModel}}, Path=SendMessageCommand}"
+                                                      CommandParameter="{Binding .}"/>
+                            </Frame.GestureRecognizers>
+                            <Label Text="{Binding .}"/>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </ScrollView>
+        <Border Grid.Row="2">
+            <Editor HeightRequest="100" Text="{Binding ChatInput}" />
+        </Border>
+        <Button Text="Send" Grid.Column="1" Grid.Row="2" Command="{Binding SendMessageCommand}" VerticalOptions="End"/>
+    </Grid>
+</ContentPage>

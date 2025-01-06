@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ManagerApp.ViewModels"
+             x:Class="ManagerApp.Views.OrderManagement"
+             x:DataType="{x:Type viewmodels:OrderManagementViewModel}"
+             Title="OrderManagement">
+    <Shell.TitleView>
+        <Grid>
+            <Label Text="Order Management" FontSize="24" HorizontalOptions="Center" 
+                   VerticalOptions="Center" FontAttributes="Bold"/>
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid ColumnDefinitions="*, *" ColumnSpacing="10" Margin="30">
+        <!--Actions column-->
+        <VerticalStackLayout Padding="10">
+            <!--Action Buttons-->
+            <Label Text="Actions" FontSize="24"/>
+            <CollectionView ItemsSource="{Binding ActionButtons}" Margin="0,0,0,20">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Null}">
+                        <Button Text="{Binding Key}" Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:OrderManagementViewModel}}, Path=ChangeStatusCommand}"
+                                CommandParameter="{Binding Value}" Margin="5"/>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <!--Driver assign section-->
+            <Label Text="Assign Driver" FontSize="24"/>
+            <HorizontalStackLayout Padding="20" Spacing="10">
+                <Label Text="Id:" FontSize="15" VerticalOptions="Center"/>
+                <Entry Text="{Binding DriverId}" Keyboard="Numeric" VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+            <Button Text="Assign" Command="{Binding AssignDriverCommand}" Margin="10,0"/>
+        </VerticalStackLayout>
+        <!--Details column-->
+        <VerticalStackLayout Grid.Column="1" Spacing="5" Margin="10">
+            <Label Text="{Binding Order.Id, StringFormat='Order ID: {0}'}" FontSize="18"/>
+            <Label Text="{Binding Order.Status, StringFormat='Status: {0}'}" FontSize="18"/>
+            <Label Text="{Binding Order.PlacementDate, StringFormat='Placement Date: {0}'}" FontSize="18"/>
+            <Label Text="{Binding Order.ExpectedArrival, StringFormat='Expected Arrival: {0}'}" FontSize="18"/>
+            <Label Text="{Binding Order.ProductId, StringFormat='Product ID: {0}'}" FontSize="18"/>
+            <Label Text="{Binding Order.Product.Name, StringFormat='Product Name: {0}'}" FontSize="18"/>
+            <Label Text="{Binding Order.TotalCost, StringFormat='Price: {0}'}" FontSize="18"/>
+            <Grid ColumnDefinitions="*, *" Margin="0,20">
+                <!--Customer details-->
+                <VerticalStackLayout Grid.Column="0">
+                    <Label Text="Customer:" FontSize="24" Margin="0,0,0,5"/>
+                    <Label Text="{Binding Order.Customer.User.Name, StringFormat='Name: {0}'}" FontSize="18"/>
+                    <Label Text="{Binding Order.CustomerId, StringFormat='ID: {0}'}" FontSize="18"/>
+                    <Label Text="{Binding Order.Customer.Address, StringFormat='Address: {0}'}" FontSize="18"/>
+                </VerticalStackLayout>
+                <!--Driver details-->
+                <VerticalStackLayout Grid.Column="1" IsVisible="{Binding HasDriver}">
+                    <Label Text="Driver:" FontSize="24" Margin="0,0,0,5"/>
+                    <Label Text="{Binding Order.Driver.User.Name, StringFormat='Name: {0}'}" FontSize="18"/>
+                    <Label Text="{Binding Order.DriverId, StringFormat='ID: {0}'}" FontSize="18"/>
+                    <Label Text="{Binding Order.Driver.VehicleReg, StringFormat='VehicleReg: {0}'}" FontSize="18"/>
+                </VerticalStackLayout>
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

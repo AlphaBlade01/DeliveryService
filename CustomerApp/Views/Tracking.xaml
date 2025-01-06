@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CustomerApp.Views.Tracking"
+             xmlns:map="clr-namespace:Syncfusion.Maui.Maps;assembly=Syncfusion.Maui.Maps"
+             xmlns:viewmodel="clr-namespace:CustomerApp.ViewModels"
+             Title="Tracking"
+             x:DataType="{x:Type viewmodel:TrackingViewModel}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <DataTemplate x:Key="MarkerTemplate">
+                <Image Source="map_marker.png"
+                       HeightRequest="40"
+                       WidthRequest="40"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="4*, *">
+            <Label Text="Tracking" FontSize="24" VerticalOptions="Center"
+                   HorizontalOptions="Center" FontAttributes="Bold"/>
+        </Grid>
+    </Shell.TitleView>
+    <Grid RowDefinitions="auto, *, auto" Padding="10" RowSpacing="10">
+        <Label Text="{Binding Order.Id, StringFormat='Order: {0}'}" Grid.Row="0" FontSize="18"/>
+        <map:SfMaps Grid.Row="1">
+            <map:SfMaps.Layer>
+                <map:MapTileLayer Grid.Row="0" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                  EnableZoomingAnimation="True"
+                                  Center="{Binding Centre, Mode=TwoWay}"
+                                  EnableCenterAnimation="True"
+                                  Markers="{Binding Markers, Mode=TwoWay}"
+                                  MarkerTemplate="{StaticResource MarkerTemplate}">
+                    <map:MapTileLayer.ZoomPanBehavior>
+                        <map:MapZoomPanBehavior MaxZoomLevel="19"
+                                                ZoomLevel="17"
+                                                EnableDoubleTapZooming="True"/>
+                    </map:MapTileLayer.ZoomPanBehavior>
+                </map:MapTileLayer>
+            </map:SfMaps.Layer>
+        </map:SfMaps>
+        <Button Text="Centre" Grid.Row="2" HorizontalOptions="Center" VerticalOptions="Center"
+                Command="{Binding CentreMapCommand}"/>
+    </Grid>
+</ContentPage>

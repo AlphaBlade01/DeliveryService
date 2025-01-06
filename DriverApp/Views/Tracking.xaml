@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DriverApp.Views.Tracking"
+             xmlns:viewmodels="clr-namespace:DriverApp.ViewModels"
+             Title="Tracking"
+             x:DataType="{x:Type viewmodels:TrackingViewModel}">
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="4*, *">
+            <Label Text="Tracking" Grid.Column="0" VerticalOptions="Center"
+                   HorizontalOptions="Center" FontSize="24" FontAttributes="Bold"/>
+        </Grid>
+    </Shell.TitleView>
+    <VerticalStackLayout>
+        <Button Text="{Binding Action, StringFormat='{0} service'}"
+                Command="{Binding ToggleTrackingCommand}"
+                BackgroundColor="{Binding ButtonColour}"
+                HorizontalOptions="Center"
+                FontSize="20"/>
+    </VerticalStackLayout>
+</ContentPage>

@@ -23,6 +23,7 @@ public class Order
     public OrderStatus Status { get; set; }
     public float TotalCost { get; set; }
     public DateTime PlacementDate { get; set; }
+    public DateTime? ExpectedArrival { get; set; }
 
     [ForeignKey(nameof(ProductId))]
     public virtual Product Product { get; set; }

@@ -3,7 +3,7 @@ using Server.Data.Models;
 
 namespace Server.Data.Contexts;
 
-public class DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> options) : DbContext(options)
+public class DeliveryServiceContext : DbContext
 {
     public DbSet<Customer> Customers { get; set; }
     public DbSet<Driver> Drivers { get; set; }
@@ -11,6 +11,11 @@ public class DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> opt
     public DbSet<User> Users { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<Product> Products { get; set; }
+    public DbSet<Message> Messages { get; set; }
+    public DbSet<Conversation> Conversations { get; set; }
+
+    public DeliveryServiceContext() { }
+    public DeliveryServiceContext(DbContextOptions<DeliveryServiceContext> options): base(options) { }
 
     /// <summary>
     /// Proxy for executing sql with error handling

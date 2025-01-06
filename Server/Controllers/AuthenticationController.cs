@@ -31,6 +31,6 @@ public class AuthenticationController : Controller
         Tokens tokens = await authenticationService.CreateToken(validUser);
         Response.Cookies.Append("access", tokens.AccessToken);
 
-        return Ok();
+        return Ok(tokens);
     }
 }

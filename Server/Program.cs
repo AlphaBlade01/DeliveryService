@@ -32,9 +32,10 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true
     };
 });
-builder.Services.AddAuthorization();
-builder.Services.AddScoped<AuthenticationService>(); // Registers the authenticator class as a singleton service
-builder.Services.AddSingleton<DriverService>();
+builder.Services.AddAuthorization()
+    .AddScoped<AuthenticationService>()
+    .AddSingleton<DriverService>()
+    .AddSingleton<ConversationService>();
 
 var app = builder.Build();
 

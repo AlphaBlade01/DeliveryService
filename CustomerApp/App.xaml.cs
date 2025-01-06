@@ -1,12 +1,14 @@
-﻿namespace CustomerApp
+﻿using CustomerApp.Views;
+
+namespace CustomerApp
 {
     public partial class App : Application
     {
-        public App()
+        public App(Login login)
         {
             InitializeComponent();
-
-            MainPage = new AppShell();
+            // Set initial main page to be login view
+            MainPage = login;
         }
     }
 }

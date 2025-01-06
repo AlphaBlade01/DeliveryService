@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 using Server.Data.Contexts;
 using Server.Data.Models;
 using Server.Logic.Authentication.Attributes;
@@ -71,10 +72,13 @@ public class DriverController : Controller
     /// <param name="driverId">id of driver</param>
     /// <returns>list of orders</returns>
     [HttpGet]
-    public IActionResult GetAssignedOrders(int driverId)
+    public IActionResult GetAssignedOrders()
     {
+        int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        int driverId = deliveryServiceContext.Drivers.Where(d => d.UserId == userId).First().DriverId;
         string query = $"SELECT * FROM \"Orders\" WHERE \"DriverId\" = {driverId}";
-        IQueryable<Order> orders = deliveryServiceContext.Database.SqlQueryRaw<Order>(query);
+        IQueryable<Order> orders = deliveryServiceContext.Orders.FromSqlRaw(query)
+            .Include(o => o.Product);
         return Ok(orders);
     }
 
@@ -89,7 +93,7 @@ public class DriverController : Controller
         // If latitude or longitude is out of bounds then error
         if (Math.Abs(location.Latitude) > 90 || Math.Abs(location.Longitude) > 180)
             return BadRequest();
-
+        Console.WriteLine($"Update: {location.Latitude}, {location.Longitude}");
         // Forward location to driver service, fetching driverId from db using userId
         int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
         string query = $"SELECT * FROM \"Drivers\" WHERE \"UserId\" = {userId}";

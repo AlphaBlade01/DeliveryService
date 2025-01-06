@@ -22,6 +22,29 @@ namespace Server.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Server.Data.Models.Conversation", b =>
+                {
+                    b.Property<int>("ConversationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ConversationId"));
+
+                    b.Property<int>("CustomerUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DriverUserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ConversationId");
+
+                    b.HasIndex("CustomerUserId");
+
+                    b.HasIndex("DriverUserId");
+
+                    b.ToTable("Conversations");
+                });
+
             modelBuilder.Entity("Server.Data.Models.Customer", b =>
                 {
                     b.Property<int>("CustomerId")
@@ -86,6 +109,33 @@ namespace Server.Data.Migrations
                     b.ToTable("Managers");
                 });
 
+            modelBuilder.Entity("Server.Data.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("Server.Data.Models.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -97,8 +147,11 @@ namespace Server.Data.Migrations
                     b.Property<int>("CustomerId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("DriverId")
+                    b.Property<int?>("DriverId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ExpectedArrival")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("PlacementDate")
                         .HasColumnType("timestamp with time zone");
@@ -185,6 +238,25 @@ namespace Server.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Server.Data.Models.Conversation", b =>
+                {
+                    b.HasOne("Server.Data.Models.User", "CustomerUser")
+                        .WithMany()
+                        .HasForeignKey("CustomerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Server.Data.Models.User", "DriverUser")
+                        .WithMany()
+                        .HasForeignKey("DriverUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CustomerUser");
+
+                    b.Navigation("DriverUser");
+                });
+
             modelBuilder.Entity("Server.Data.Models.Customer", b =>
                 {
                     b.HasOne("Server.Data.Models.User", "User")
@@ -218,6 +290,25 @@ namespace Server.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Server.Data.Models.Message", b =>
+                {
+                    b.HasOne("Server.Data.Models.Conversation", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Server.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Server.Data.Models.Order", b =>
                 {
                     b.HasOne("Server.Data.Models.Customer", "Customer")
@@ -228,9 +319,7 @@ namespace Server.Data.Migrations
 
                     b.HasOne("Server.Data.Models.Driver", "Driver")
                         .WithMany()
-                        .HasForeignKey("DriverId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("DriverId");
 
                     b.HasOne("Server.Data.Models.Product", "Product")
                         .WithMany()

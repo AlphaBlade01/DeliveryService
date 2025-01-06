@@ -1,4 +1,12 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using DriverApp.Interfaces;
+using DriverApp.Models;
+#if ANDROID
+using DriverApp.Platforms.Android;
+#endif
+using DriverApp.Services;
+using DriverApp.ViewModels;
+using DriverApp.Views;
+using Microsoft.Extensions.Logging;
 
 namespace DriverApp
 {
@@ -15,8 +23,28 @@ namespace DriverApp
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            // Registering services
+            builder.Services
+                .AddSingleton<Login>()
+                .AddSingleton<LoginViewModel>()
+                .AddTransient<CurrentUser>()
+                .AddTransient<CurrentUserViewModel>()
+                .AddTransient<Conversations>()
+                .AddTransient<ConversationsViewModel>()
+                .AddTransient<Chat>()
+                .AddTransient<ChatViewModel>()
+                .AddTransient<Tracking>()
+                .AddTransient<TrackingViewModel>()
+                .AddSingleton<TrackingService>()
+                .AddSingleton<AuthenticationService>()
+                .AddSingleton<ConversationService>()
+                .AddSingleton<AppState>();
+#if ANDROID
+            builder.Services.AddSingleton<ITrackingServiceHandler, AndroidTrackingServiceHandler>();
+#endif
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();

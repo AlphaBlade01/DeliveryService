@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:ManagerApp.Views"
+             xmlns:viewmodels="clr-namespace:ManagerApp.ViewModels"
+             x:Class="ManagerApp.Views.Login"
+             x:DataType="{x:Type viewmodels:LoginViewModel}">
+    
+    <Grid RowDefinitions="60, *">
+        <Label Text="Manager App"
+               HorizontalOptions="Center"
+               VerticalOptions="Center"
+               FontSize="40"
+               FontAttributes="Bold"
+               Grid.Row="0"/>
+
+        <VerticalStackLayout VerticalOptions="CenterAndExpand"
+                     HorizontalOptions="CenterAndExpand"
+                     Spacing="20"
+                     Margin="0, 0, 0, 40"
+                     Grid.Row="1">
+            <StackLayout>
+                <Label Text="Email"
+                       WidthRequest="300"/>
+                <Entry Placeholder="Enter email here"
+                WidthRequest="300"
+                Text="{Binding Email}"/>
+            </StackLayout>
+            <StackLayout>
+                <Label Text="Password"
+                       WidthRequest="300"/>
+                <Entry Placeholder="Enter password here"
+                WidthRequest="300"
+                IsPassword="True"
+                Text="{Binding Password}"/>
+            </StackLayout>
+            <Button Text="Submit"
+                    WidthRequest="150"
+                    FontSize="Medium"
+                    HeightRequest="45"
+                    Command="{Binding SubmitLoginCommand}"/>
+            <Label Text="{Binding Status}" Style="{DynamicResource ErrorMessage}"/>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

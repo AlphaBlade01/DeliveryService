@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CustomerApp.Views.OrderDetails"
+             xmlns:viewmodels="clr-namespace:CustomerApp.ViewModels"
+             Title="OrderDetails"
+             x:DataType="{x:Type viewmodels:OrderDetailsViewModel}">
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*, auto" Padding="10">
+            <Label Text="Order Details" FontSize="24" FontAttributes="Bold"
+                   VerticalOptions="Center" Grid.Column="0"/>
+            <Button Text="Tracking" IsVisible="{Binding HasArrivalTime}" VerticalOptions="Center"
+                    HorizontalOptions="Center" Command="{Binding OpenTrackingCommand}" Grid.Column="1"
+                    Padding="10, 5"/>
+        </Grid>
+    </Shell.TitleView>
+    
+    <ScrollView>
+        <VerticalStackLayout Margin="30, 10, 30, 30" Spacing="10">
+            <Image Source="{Binding Order.ProductId,
+            StringFormat='http://192.168.0.100:5206/market/getproductimage?id={0}'}"
+               Margin="0,0,0,20"/>
+            <Label Text="{Binding Order.Product.Name}" FontSize="18" FontAttributes="Bold"/>
+            <Label Text="{Binding Order.Product.Description}" Margin="5,0"/>
+            <Label Text="{Binding Order.TotalCost, StringFormat='Price: £{0:F2}'}" FontSize="18" FontAttributes="Bold"/>
+            <VerticalStackLayout Margin="5, 0">
+                <Label Text="{Binding Order.Product.Price, StringFormat='Product: £{0:F2}'}"/>
+                <Label Text="{Binding ShippingCost, StringFormat='Shipping: £{0:F2}'}"/>
+            </VerticalStackLayout>
+            <Label Text="{Binding Order.ExpectedArrival, StringFormat='Arrival by {0}'}" FontSize="18" FontAttributes="Bold"
+                   IsVisible="{Binding HasArrivalTime}"/>
+            <Label Text="{Binding Order.Id, StringFormat='Order number {0}'}" FontAttributes="Bold"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -36,7 +36,7 @@ public class RequiresRoles : Attribute, IAuthorizationFilter
         string? rawJwt = regex.Match(cookie).Groups[1].Value; // Fetch jwt cookie
         JwtSecurityToken jwtToken = tokenHandler.ReadJwtToken(rawJwt);
         Claim? roleClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == "role");
-        
+
         if (!requiredRoles.ToList().Exists(r => r.ToString() == roleClaim?.Value)) // If role isn't in required roles
         {
             context.Result = new UnauthorizedResult(); // Responds with unauthorised 401

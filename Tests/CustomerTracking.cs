@@ -10,7 +10,7 @@ class Login
     public required string password { get; set; }
 }
 
-public class Program
+public class CustomerTracking
 {
     const string API_BASE_URL = "http://localhost:5206/";
     const string BASE_URL = "http://127.0.0.1:7200/";
