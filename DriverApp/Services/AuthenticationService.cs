@@ -57,6 +57,7 @@ public class AuthenticationService
         // Create user from token and update authenticated user in AppState service
         User user = new()
         {
+            Id = int.Parse(token.Claims.First(c => c.Type == "id").Value),
             Name = token.Claims.First(c => c.Type == "name").Value,
             Email = email,
             Role = role,
@@ -68,7 +69,10 @@ public class AuthenticationService
 
         // Update authenticated user if they meet role requirement to use the app
         if (role == REQUIRED_ROLE)
+        {
             appState.AuthenticatedUser = user;
+            _ = appState.InitialiseOrders();
+        }
 
         return user;
     }

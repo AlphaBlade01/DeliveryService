@@ -25,6 +25,17 @@ public static class MauiProgram
             .AddSingleton<LoginViewModel>()
             .AddTransient<CurrentUser>()
             .AddTransient<CurrentUserViewModel>()
+            .AddTransient<Orders>()
+            .AddTransient<OrdersViewModel>()
+            .AddTransient<OrderManagement>()
+            .AddTransient<OrderManagementViewModel>()
+            .AddTransient<CustomerManagement>()
+            .AddTransient<CustomerManagementViewModel>()
+            .AddTransient<Customers>()
+            .AddTransient<CustomersViewModel>()
+            .AddSingleton<OrderService>()
+            .AddSingleton<DriverService>()
+            .AddSingleton<CustomerService>()
             .AddSingleton<AuthenticationService>()
             .AddSingleton<AppState>();
 

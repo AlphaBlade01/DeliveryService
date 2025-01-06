@@ -150,6 +150,9 @@ namespace Server.Data.Migrations
                     b.Property<int?>("DriverId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("ExpectedArrival")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("PlacementDate")
                         .HasColumnType("timestamp with time zone");
 

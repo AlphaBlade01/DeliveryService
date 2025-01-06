@@ -10,6 +10,21 @@ using Message = Server.Logic.Conversation.Model.Message;
 
 namespace Server.Controllers;
 
+class ConversationResponse : Conversation
+{
+    public int CustomerId { get; set; }
+    public int DriverId { get; set; }
+
+    public ConversationResponse(Conversation conversation)
+    {
+        ConversationId = conversation.ConversationId;
+        CustomerUserId = conversation.CustomerUserId;
+        DriverUserId = conversation.DriverUserId;
+        CustomerUser = conversation.CustomerUser;
+        DriverUser = conversation.DriverUser;
+    }
+}
+
 [ApiController]
 [Route("[controller]/[action]")]
 public class ConversationController : Controller
@@ -21,6 +36,37 @@ public class ConversationController : Controller
     {
         this.conversationService = conversationService;
         this.deliveryServiceContext = deliveryServiceContext;
+    }
+
+    [HttpGet]
+    [RequiresRoles([Role.Customer, Role.Driver])]
+    public async Task<IActionResult> GetConversations()
+    {
+        // Fetch authenticated user
+        int userId = AuthenticationService.GetUserIdFromContext(HttpContext);
+        string query = $"SELECT * FROM \"Conversations\" WHERE \"CustomerUserId\" = {userId} OR \"DriverUserId\" = {userId}";
+        // Fetch conversations & include customer & driver entities for each conversation
+        List<Conversation> conversations = deliveryServiceContext.Conversations.FromSqlRaw(query)
+            .Include(c => c.CustomerUser)
+            .Include(c => c.DriverUser).ToList();
+        // Removing sensitive information
+        conversations.ForEach(c => {
+            c.CustomerUser.PasswordHash = null;
+            c.CustomerUser.RefreshToken = null;
+            c.CustomerUser.TokenExpiration = new DateTime();
+            c.DriverUser.PasswordHash = null;
+            c.DriverUser.RefreshToken = null;
+            c.CustomerUser.TokenExpiration = new DateTime();
+        });
+        // Add customer id and driver id to each conversation
+        List<ConversationResponse> response = conversations.Select(c => new ConversationResponse(c)).ToList();
+        foreach (ConversationResponse item in response)
+        {
+            item.CustomerId = deliveryServiceContext.Customers.Where(c => c.UserId ==  item.CustomerUserId).First().CustomerId;
+            item.DriverId = deliveryServiceContext.Drivers.Where(d => d.UserId == item.DriverUserId).First().DriverId;
+        }
+
+        return Ok(response);
     }
 
     [HttpGet]

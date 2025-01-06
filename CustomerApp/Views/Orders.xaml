@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CustomerApp.Views.Orders"
+             xmlns:viewmodels="clr-namespace:CustomerApp.ViewModels"
+             xmlns:models="clr-namespace:CustomerApp.Models"
+             x:DataType="{x:Type viewmodels:OrdersViewModel}"
+             Title="Orders">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="3*, *">
+            <Label Text="Orders" 
+                   Grid.Column="0"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center"
+                   FontSize="Title"
+                   FontAttributes="Bold"/>
+            <Button Text="Filters"
+                    Grid.Column="1"
+                    HeightRequest="40"
+                    HorizontalOptions="Center"
+                    Background="Transparent"
+                    TextColor="Black"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    Command="{Binding ToggleFiltersMenuCommand}"/>
+        </Grid>
+    </Shell.TitleView>
+
+    <AbsoluteLayout>        
+        <VerticalStackLayout AbsoluteLayout.LayoutBounds="0,0,1,1"
+                             AbsoluteLayout.LayoutFlags="All">
+            <!--Search bar & button-->
+            <Grid ColumnDefinitions="*, auto" Margin="20, 5" ColumnSpacing="5">
+                <Entry Placeholder="Search here" Grid.Column="0" Text="{Binding SearchQuery}"/>
+                <Button Text="Search" Command="{Binding ApplyFiltersCommand}" 
+                        Grid.Column="1"
+                        HeightRequest="35"
+                        Padding="10, 5"
+                        HorizontalOptions="Center"/>
+            </Grid>
+
+            <!--Horizontal list of tabs in a scrollable view-->
+            <ScrollView Padding="20, 5">
+                <CollectionView ItemsSource="{Binding FilterTabs}"
+                                SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" 
+                                           ItemSpacing="10"/>
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type models:OrderFilterTab}">
+                            <VerticalStackLayout>
+                                <!--Create label for tab name which listens to taps & calls SelectTabCommand-->
+                                <Label Text="{Binding Name}" FontSize="18">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:OrdersViewModel}}, Path=SelectTabCommand}"
+                                                          CommandParameter="{Binding Name}"/>
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <!--Create tab underline which binds to IsSelected property of model-->
+                                <BoxView HeightRequest="2"
+                                     HorizontalOptions="FillAndExpand"
+                                     BackgroundColor="Black"
+                                     IsVisible="{Binding IsSelected}"/>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+            
+            <!--List of orders in scrollable view-->
+            <ScrollView>
+                <CollectionView ItemsSource="{Binding FilteredOrders}" Margin="20">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout ItemSpacing="10"
+                                           Orientation="Vertical"/>
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <!--Template for each order element in list-->
+                        <DataTemplate x:DataType="{x:Type models:Order}">
+                            <Frame BorderColor="Black" CornerRadius="10">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:OrdersViewModel}}, Path=DetailsCommand}"
+                                                          CommandParameter="{Binding Id}"/>
+                                </Frame.GestureRecognizers>
+                                <Grid ColumnDefinitions="*, 4*, auto">
+                                    <Label Text="{Binding Id}" Grid.Column="0"/>
+                                    <Label Text="{Binding Product.Name}" Grid.Column="1"/>
+                                    <Label Text="{Binding TotalCost, StringFormat='£{0:F2}'}" Grid.Column="2"/>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+        </VerticalStackLayout>
+
+        <BoxView x:Name="Overlay" BackgroundColor="Black" Opacity="0" IsVisible="False"
+                 AbsoluteLayout.LayoutBounds="0,0,1,1"
+                 AbsoluteLayout.LayoutFlags="All"/>
+
+        <VerticalStackLayout AbsoluteLayout.LayoutBounds="1,0,300,1"
+                             AbsoluteLayout.LayoutFlags="HeightProportional,XProportional"
+                             x:Name="FiltersMenu"
+                             TranslationX="300"
+                             BackgroundColor="White"
+                             Padding="20">
+            <!--Filters menu UI-->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="20">
+                <VerticalStackLayout Grid.Column="0">
+                    <Label Text="Lowest price:"/>
+                    <Grid ColumnDefinitions="*, auto">
+                        <Entry Keyboard="Numeric" Text="{Binding FilteringOptions.LowestPrice}"
+                               Grid.Column="0"/>
+                        <Button Text="Clear" Grid.Column="1" Padding="5" HeightRequest="30"
+                                Command="{Binding ClearLowestPriceCommand}"/>
+                    </Grid>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1">
+                    <Label Text="Highest price:"/>
+                    <Grid ColumnDefinitions="*, auto">
+                        <Entry Keyboard="Numeric" Text="{Binding FilteringOptions.HighestPrice}"
+                               Grid.Column="0"/>
+                        <Button Text="Clear" Grid.Column="1" Padding="5" HeightRequest="30"
+                                Command="{Binding ClearHighestPriceCommand}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+            <Grid ColumnDefinitions="*, auto" ColumnSpacing="20">
+                <VerticalStackLayout>
+                    <Label Text="Date:" Grid.Column="0"/>
+                    <DatePicker Date="{Binding FilteringOptions.OrderDate}" Grid.Column="0"/>
+                </VerticalStackLayout>
+                <Button Text="Clear Date" Command="{Binding ClearDateCommand}" Grid.Column="1"
+                        VerticalOptions="Center" FontSize="12"/>
+            </Grid>
+            <Button Text="Apply" Command="{Binding ApplyFiltersCommand}"/>
+        </VerticalStackLayout>
+    </AbsoluteLayout>
+</ContentPage>
+    
+    

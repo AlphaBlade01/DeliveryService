@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ManagerApp.ViewModels"
+             xmlns:models="clr-namespace:ManagerApp.Models"
+             x:Class="ManagerApp.Views.CustomerManagement"
+             x:DataType="{x:Type viewmodels:CustomerManagementViewModel}"
+             Title="CustomerManagement">
+    <Shell.TitleView>
+        <Grid>
+            <Label Text="Customer Management" VerticalOptions="Center" HorizontalOptions="Center" FontSize="30" FontAttributes="Bold"/>
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid ColumnDefinitions="*, *" Margin="30" ColumnSpacing="10">
+        <!--Details & Actions column-->
+        <VerticalStackLayout Grid.Column="0" Spacing="10">
+            <Label Text="{Binding Customer.User.Name, StringFormat='Name: {0}'}" FontSize="20"/>
+            <Label Text="{Binding Customer.CustomerId, StringFormat='Customer ID: {0}'}" FontSize="20"/>
+            <Label Text="{Binding Customer.Address, StringFormat='Address: {0}'}" FontSize="20"/>
+            <Label Text="{Binding Customer.User.Email, StringFormat='Email: {0}'}" FontSize="20"/>
+            <Button Text="Delete" BackgroundColor="Red" Command="{Binding DeleteCustomerCommand}" Margin="20"/>
+        </VerticalStackLayout>
+        <!--Orders list-->
+        <VerticalStackLayout Grid.Column="1">
+            <Label Text="Orders:" FontSize="24"/>
+            <ScrollView>
+                <CollectionView ItemsSource="{Binding Orders}" Margin="10">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="5"/>
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type models:Order}">
+                            <Frame CornerRadius="20" Margin="0,0,0,20">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:CustomerManagementViewModel}}, Path=ViewOrderCommand}"
+                                                          CommandParameter="{Binding Id}"/>
+                                </Frame.GestureRecognizers>
+                                <Grid ColumnDefinitions="*, 4*" Padding="5">
+                                    <Label Text="{Binding Id}" Grid.Column="0" FontSize="20"/>
+                                    <Label Text="{Binding Status}" Grid.Column="1" FontSize="20"/>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

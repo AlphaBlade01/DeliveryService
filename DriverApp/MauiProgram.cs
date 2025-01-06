@@ -1,4 +1,8 @@
-﻿using DriverApp.Models;
+﻿using DriverApp.Interfaces;
+using DriverApp.Models;
+#if ANDROID
+using DriverApp.Platforms.Android;
+#endif
 using DriverApp.Services;
 using DriverApp.ViewModels;
 using DriverApp.Views;
@@ -25,8 +29,19 @@ namespace DriverApp
                 .AddSingleton<LoginViewModel>()
                 .AddTransient<CurrentUser>()
                 .AddTransient<CurrentUserViewModel>()
+                .AddTransient<Conversations>()
+                .AddTransient<ConversationsViewModel>()
+                .AddTransient<Chat>()
+                .AddTransient<ChatViewModel>()
+                .AddTransient<Tracking>()
+                .AddTransient<TrackingViewModel>()
+                .AddSingleton<TrackingService>()
                 .AddSingleton<AuthenticationService>()
+                .AddSingleton<ConversationService>()
                 .AddSingleton<AppState>();
+#if ANDROID
+            builder.Services.AddSingleton<ITrackingServiceHandler, AndroidTrackingServiceHandler>();
+#endif
 
 #if DEBUG
             builder.Logging.AddDebug();

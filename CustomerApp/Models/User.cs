@@ -15,6 +15,7 @@ public enum Role
 
 public class User
 {
+    public int Id { get; set; }
     public HttpClient HttpClient { get; set; }
     public string Name { get; set; }
     public string Email { get; set; }

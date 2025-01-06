@@ -12,4 +12,11 @@
         <ShellContent Title="Current User" ContentTemplate="{DataTemplate views:CurrentUser}"/>
     </FlyoutItem>
 
+    <FlyoutItem Title="Conversations">
+        <ShellContent Title="Conversations" ContentTemplate="{DataTemplate views:Conversations}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tracking">
+        <ShellContent Title="Tracking" ContentTemplate="{DataTemplate views:Tracking}"/>
+    </FlyoutItem>
 </Shell>

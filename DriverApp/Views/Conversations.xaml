@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DriverApp.Views.Conversations"
+             xmlns:viewmodels="clr-namespace:DriverApp.ViewModels"
+             xmlns:models="clr-namespace:DriverApp.Models"
+             Title="Conversations"
+             x:DataType="{x:Type viewmodels:ConversationsViewModel}">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="4*, *">
+            <Label Text="Conversations" HorizontalOptions="CenterAndExpand" VerticalOptions="CenterAndExpand"
+                   Grid.Column="0" FontSize="24" FontAttributes="Bold"/>
+        </Grid>
+    </Shell.TitleView>
+    
+    <VerticalStackLayout Margin="20, 0">
+        <Grid Padding="17" ColumnDefinitions="2*, 1.7*, 2.8*">
+            <Label Text="Name" Grid.Column="0" FontSize="18"/>
+            <Label Text="Orders" Grid.Column="1" FontSize="18"/>
+            <Label Text="Latest Message" Grid.Column="2" FontSize="Medium"/>
+        </Grid>
+        <BoxView HeightRequest="1"/>
+        <ScrollView>
+            <CollectionView ItemsSource="{Binding Conversations}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Type models:Conversation}">
+                        <StackLayout>
+                            <StackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ConversationsViewModel}}, Path=OpenChatCommand}"
+                                                      CommandParameter="{Binding Id}"/>
+                            </StackLayout.GestureRecognizers>
+                            <Grid ColumnDefinitions="2*, 1.5*, 2.6*" Padding="10, 20" RowDefinitions="auto, 1">
+                                <Label Grid.Column="0" Text="{Binding RecipientName}"/>
+                                <Label Grid.Column="1" Text="{Binding FormattedOrders}"/>
+                                <Label Grid.Column="2" Text="{Binding LastMessage}"/>
+                            </Grid>
+                            <BoxView HeightRequest="1"/>
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </ScrollView>
+    </VerticalStackLayout>
+</ContentPage>

@@ -24,6 +24,7 @@ public class DriverService
         // Send current location record if found
         bool found = connectedDrivers.TryGetValue(customerWebhook.DriverId, out Location? location);
         if (found) SendLocation(customerWebhook, location);
+        if (found) Console.WriteLine($"Sending {location.Latitude} {location.Longitude}");
     }
 
     /// <summary>
