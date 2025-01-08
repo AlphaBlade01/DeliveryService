@@ -7,6 +7,7 @@ using DriverApp.Services;
 using DriverApp.ViewModels;
 using DriverApp.Views;
 using Microsoft.Extensions.Logging;
+using Syncfusion.Maui.Core.Hosting;
 
 namespace DriverApp
 {
@@ -21,7 +22,8 @@ namespace DriverApp
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+                })
+                .ConfigureSyncfusionCore();
 
             // Registering services
             builder.Services
