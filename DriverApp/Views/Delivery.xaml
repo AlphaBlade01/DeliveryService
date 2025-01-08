@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:DriverApp.ViewModels"
+             xmlns:model="clr-namespace:DriverApp.Models"
+             x:DataType="{x:Type viewmodel:DeliveryViewModel}"
+             x:Class="DriverApp.Views.Delivery"
+             Title="Delivery">
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="4*, *">
+            <Label Text="Delivery" VerticalOptions="Center" HorizontalOptions="Center"/>
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="*, auto">
+        <ScrollView Grid.Row="0">
+            <CollectionView ItemsSource="{Binding Orders}" ItemsLayout="10, Vertical">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Type model:Order}">
+                        <Frame CornerRadius="20">
+                            <Grid ColumnDefinitions="*, 4*">
+                                <Label Text="{Binding Id}" Grid.Column="0"/>
+                                <Label Text="{Binding Customer.Address}" Grid.Column="1"/>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </ScrollView>
+
+        <Grid Grid.Row="1">
+            <Button Text="Navigation" Command="{Binding OpenNavigationCommand}" HorizontalOptions="Center" VerticalOptions="Center"/>
+        </Grid>
+    </Grid>
+</ContentPage>
