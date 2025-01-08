@@ -78,7 +78,9 @@ public class DriverController : Controller
         int driverId = deliveryServiceContext.Drivers.Where(d => d.UserId == userId).First().DriverId;
         string query = $"SELECT * FROM \"Orders\" WHERE \"DriverId\" = {driverId}";
         IQueryable<Order> orders = deliveryServiceContext.Orders.FromSqlRaw(query)
-            .Include(o => o.Product);
+            .Include(o => o.Product)
+            .Include(o => o.Customer)
+            .Include(o => o.Customer.User);
         return Ok(orders);
     }
 
