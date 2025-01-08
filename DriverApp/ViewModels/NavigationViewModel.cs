@@ -35,9 +35,9 @@ public partial class NavigationViewModel : ObservableObject
     public Color ButtonColour => trackingEnabled ? Colors.Red : Colors.Green;
 
     [ObservableProperty]
-    public ObservableCollection<Location> route = [];
+    public ObservableCollection<MapLatLng> route = [];
     [ObservableProperty]
-    public MapLatLng centre;
+    public MapLatLng centre = new();
     public Queue<Order> Orders { get; set; } = new();
     public Queue<Instruction> Instructions { get; set; } = new();
     public Order? ActiveOrder => Orders.FirstOrDefault();
@@ -51,6 +51,7 @@ public partial class NavigationViewModel : ObservableObject
         this.trackingService = trackingService;
         Orders = new(appState.Orders); // Assign driver's assigned orders to orders queue
         _ = CalculateRoute(); // Calculate route for first order in queue
+        _ = CentreMap();
     }
 
     [RelayCommand]
@@ -78,7 +79,10 @@ public partial class NavigationViewModel : ObservableObject
             trackingService.StartService();
             // Set first order in queue to heading towards dest if exists & service starting
             if (ActiveOrder != null)
+            {
                 _ = orderService.ChangeStatus(ActiveOrder.Id, OrderStatus.HeadingTowardsDest);
+                _ = Task.Run(StartInstructions); // Run instruction update loop for new route
+            }
         }
         // Toggle property representing its state
         TrackingEnabled = !TrackingEnabled;
@@ -92,12 +96,11 @@ public partial class NavigationViewModel : ObservableObject
         
         // Fetch destination location & route information
         Location destination = await locationService.GetCoords(ActiveOrder.Customer.Address);
-        Paths paths = await locationService.GetRoute(current, destination);
+        Services.Path paths = await locationService.GetRoute(current, destination);
 
         // Set route and instructions of view then start instruction updates
-        Route = new(paths.Points);
+        Route = new(paths.Points.Select(p => new MapLatLng(p.Latitude, p.Longitude)));
         Instructions = new(paths.Instructions);
-        _ = Task.Run(StartInstructions); // Run instruction update loop for new route
     }
 
     /// <summary>
@@ -121,6 +124,7 @@ public partial class NavigationViewModel : ObservableObject
             Location? location = await Geolocation.GetLocationAsync();
             if (location == null) return;
             Centre = new(location.Latitude, location.Longitude);
+            await Task.Delay(1000);
         }
     }
 }
