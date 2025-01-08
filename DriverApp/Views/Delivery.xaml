@@ -8,19 +8,22 @@
              Title="Delivery">
     <Shell.TitleView>
         <Grid ColumnDefinitions="4*, *">
-            <Label Text="Delivery" VerticalOptions="Center" HorizontalOptions="Center"/>
+            <Label Text="Delivery" VerticalOptions="Center" HorizontalOptions="Center" FontSize="28" FontAttributes="Bold"/>
         </Grid>
     </Shell.TitleView>
 
-    <Grid RowDefinitions="*, auto">
+    <Grid RowDefinitions="*, auto" Margin="20">
         <ScrollView Grid.Row="0">
-            <CollectionView ItemsSource="{Binding Orders}" ItemsLayout="10, Vertical">
-                <CollectionView.ItemTemplate>
+            <CollectionView ItemsSource="{Binding Orders}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+                </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="{x:Type model:Order}">
-                        <Frame CornerRadius="20">
+                        <Frame CornerRadius="20" Padding="20">
                             <Grid ColumnDefinitions="*, 4*">
-                                <Label Text="{Binding Id}" Grid.Column="0"/>
-                                <Label Text="{Binding Customer.Address}" Grid.Column="1"/>
+                                <Label Text="{Binding Id}" Grid.Column="0" FontSize="18"/>
+                                <Label Text="{Binding Customer.Address}" Grid.Column="1" FontSize="18"/>
                             </Grid>
                         </Frame>
                     </DataTemplate>
