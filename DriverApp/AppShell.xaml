@@ -16,6 +16,10 @@
         <ShellContent Title="Conversations" ContentTemplate="{DataTemplate views:Conversations}"/>
     </FlyoutItem>
 
+    <FlyoutItem Title="Delivery">
+        <ShellContent Title="Delivery" ContentTemplate="{DataTemplate views:Delivery}"/>
+    </FlyoutItem>
+
     <FlyoutItem Title="Tracking">
         <ShellContent Title="Tracking" ContentTemplate="{DataTemplate views:Tracking}"/>
     </FlyoutItem>
