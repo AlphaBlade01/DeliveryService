@@ -1,6 +1,7 @@
 ﻿using DriverApp.Models;
 using PolylineEncoder.Net.Utility.Decoders;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Location = DriverApp.Models.Location;
 
 namespace DriverApp.Services;
@@ -17,7 +18,7 @@ public class Instruction
     public int Time { get; set; }
 }
 
-class EncodedPaths
+class EncodedPath
 {
     public string Points { get; set; }
     public List<Instruction> Instructions { get; set; }
@@ -25,10 +26,10 @@ class EncodedPaths
 
 class GetRouteResponse
 {
-    public EncodedPaths Paths { get; set; }
+    public List<EncodedPath> Paths { get; set; }
 }
 
-public class Paths
+public class Path
 {
     public List<Location> Points { get; set; }
     public List<Instruction> Instructions { get; set; }
@@ -60,30 +61,31 @@ public class LocationService
         return new() { Latitude = double.Parse(coords.lat), Longitude = double.Parse(coords.lon) };
     }
 
-    public async Task<Paths> GetRoute(Location from, Location to)
+    public async Task<Path> GetRoute(Location from, Location to)
     {
         // Send Http request to endpoint to fetch route between two coordinates
         HttpClient client = appState.AuthenticatedUser.HttpClient;
         HttpContent payload = JsonContent.Create(new
         {
             profile = "car", // The delivery van will be able to use the same route as a car
-            points = new double[,] {
-                { from.Latitude, from.Longitude },
-                { to.Latitude, to.Longitude}
+            points = new double[][] {
+                [from.Longitude, from.Latitude],
+                [to.Longitude, to.Latitude]
             }
         });
 
         // Read and parse response into object of response model class
         HttpResponseMessage response = await client.PostAsync(GET_ROUTE_URL, payload);
-        GetRouteResponse? route = await response.Content.ReadFromJsonAsync<GetRouteResponse>();
+        JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };
+        GetRouteResponse? route = await response.Content.ReadFromJsonAsync<GetRouteResponse>(options);
         if (route == null) return null;
 
         // Decode points into a list of coordinates represented by a Location object, then return
         Decoder decoder = new();
-        var decodedPoints = decoder.Decode(route.Paths.Points);
-        var decodedPath = new Paths()
+        var decodedPoints = decoder.Decode(route.Paths.First().Points);
+        var decodedPath = new Path()
         {
-            Instructions = route.Paths.Instructions, // Keep instructions property the same
+            Instructions = route.Paths.First().Instructions, // Keep instructions property the same
             Points = decodedPoints // Convert each decoded point into Location object
                         .Select(p => new Location() { Latitude = p.Latitude, Longitude = p.Longitude })
                         .ToList()
