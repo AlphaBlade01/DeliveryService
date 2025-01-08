@@ -8,6 +8,7 @@ namespace DriverApp
         {
             InitializeComponent();
             Routing.RegisterRoute(nameof(Chat), typeof(Chat));
+            Routing.RegisterRoute(nameof(Views.Navigation), typeof(Views.Navigation));
         }
     }
 }
