@@ -22,7 +22,7 @@ public partial class DeliveryViewModel : ObservableObject
 
     [RelayCommand]
     public async Task OpenNavigation()
-    {
+    { // Navigate to Navigation page
         await Shell.Current.GoToAsync(nameof(Navigation));
     }
 }
