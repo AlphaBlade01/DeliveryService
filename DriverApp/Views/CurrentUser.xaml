@@ -8,7 +8,7 @@
              x:DataType="{x:Type viewmodels:CurrentUserViewModel}"
              NavigationPage.HasBackButton="False">
     <VerticalStackLayout BindingContext="{Binding User}"
-                         x:DataType="{x:Type models:User}">
+                         x:DataType="{x:Type models:User}" Margin="10">
         <Label Text="{Binding Name}"/>
         <Label Text="{Binding Email}"/>
         <Label Text="{Binding Role}"/>
