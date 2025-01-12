@@ -80,7 +80,8 @@ public class DriverController : Controller
         IQueryable<Order> orders = deliveryServiceContext.Orders.FromSqlRaw(query)
             .Include(o => o.Product)
             .Include(o => o.Customer)
-            .Include(o => o.Customer.User);
+            .Include(o => o.Customer.User)
+            .OrderBy(o => o.Id);
         return Ok(orders);
     }
 
