@@ -14,6 +14,7 @@ public partial class DeliveryViewModel : ObservableObject
 {
     [ObservableProperty]
     public List<Order> orders;
+    public bool HasOrders => Orders.Count != 0;
 
     public DeliveryViewModel(AppState appState)
     {

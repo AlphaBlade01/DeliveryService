@@ -32,7 +32,8 @@
         </ScrollView>
 
         <Grid Grid.Row="1">
-            <Button Text="Navigation" Command="{Binding OpenNavigationCommand}" HorizontalOptions="Center" VerticalOptions="Center"/>
+            <Button Text="Navigation" Command="{Binding OpenNavigationCommand}" HorizontalOptions="Center"
+                    VerticalOptions="Center" IsVisible="{Binding HasOrders}"/>
         </Grid>
     </Grid>
 </ContentPage>
