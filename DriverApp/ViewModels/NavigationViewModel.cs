@@ -108,6 +108,7 @@ public partial class NavigationViewModel : ObservableObject
     /// </summary>
     private async Task StartInstructions()
     {
+        OnPropertyChanged(nameof(ActiveInstruction)); // Display first instruction
         while (Instructions.Any()) // Run loop while instructions queue not empty
         {
             await Task.Delay(ActiveInstruction.Time); // Wait until current instruction finished
