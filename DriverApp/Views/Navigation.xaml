@@ -30,6 +30,7 @@
                     <map:MapTileLayer Grid.Row="0" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                                       EnableZoomingAnimation="True"
                                       Center="{Binding Centre, Mode=TwoWay}"
+                                      Markers="{Binding Markers}"
                                       EnableCenterAnimation="True"
                                       MarkerTemplate="{StaticResource MarkerTemplate}">
                         <map:MapTileLayer.ZoomPanBehavior>

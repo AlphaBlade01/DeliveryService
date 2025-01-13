@@ -38,6 +38,8 @@ public partial class NavigationViewModel : ObservableObject
     public ObservableCollection<MapLatLng> route = [];
     [ObservableProperty]
     public MapLatLng centre = new();
+    [ObservableProperty]
+    public ObservableCollection<MapLatLng> markers = [];
     public Queue<Order> Orders { get; set; } = new();
     public Queue<Instruction> Instructions { get; set; } = new();
     public Order? ActiveOrder => Orders.FirstOrDefault();
@@ -122,10 +124,15 @@ public partial class NavigationViewModel : ObservableObject
         // Indefinitely centre map to driver's location
         while (true)
         {
+            // Fetch device's location
             Location? location = await Geolocation.GetLocationAsync();
             if (location == null) return;
+
+            // Update centre and map marking
             Centre = new(location.Latitude, location.Longitude);
-            await Task.Delay(1000);
+            Markers = [new(location.Latitude, location.Longitude)];
+
+            await Task.Delay(1000); // Wait before next centre update
         }
     }
 }
