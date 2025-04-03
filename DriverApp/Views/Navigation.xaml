@@ -7,6 +7,15 @@
              x:DataType="{x:Type viewmodel:NavigationViewModel}"
              x:Class="DriverApp.Views.Navigation"
              Title="Navigation">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <DataTemplate x:Key="MarkerTemplate">
+                <Image Source="marker.png" WidthRequest="30" HeightRequest="30"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    
     <Shell.TitleView>
         <Grid ColumnDefinitions="4*, *">
             <Label Text="Navigation" VerticalOptions="Center" HorizontalOptions="Center" FontSize="24" FontAttributes="Bold"/>
@@ -30,7 +39,7 @@
                     <map:MapTileLayer Grid.Row="0" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                                       EnableZoomingAnimation="True"
                                       Center="{Binding Centre, Mode=TwoWay}"
-                                      Markers="{Binding Markers}"
+                                      Markers="{Binding Markers, Mode=TwoWay}"
                                       EnableCenterAnimation="True"
                                       MarkerTemplate="{StaticResource MarkerTemplate}">
                         <map:MapTileLayer.ZoomPanBehavior>

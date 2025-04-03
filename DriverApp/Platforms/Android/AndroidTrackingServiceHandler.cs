@@ -1,19 +1,11 @@
-﻿using Android;
-using Android.App;
+﻿using Android.App;
 using Android.Content;
-using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
-using AndroidX.Annotations;
-using AndroidX.AppCompat.App;
-using AndroidX.Core.App;
-using AndroidX.Core.Content;
 using DriverApp.Interfaces;
 using DriverApp.Services;
-using AlertDialog = AndroidX.AppCompat.App.AlertDialog;
 using Application = Android.App.Application;
 using Location = Microsoft.Maui.Devices.Sensors.Location;
-using RequiresPermissionAttribute = AndroidX.Annotations.RequiresPermissionAttribute;
 
 namespace DriverApp.Platforms.Android;
 

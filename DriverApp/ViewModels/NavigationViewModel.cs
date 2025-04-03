@@ -39,7 +39,7 @@ public partial class NavigationViewModel : ObservableObject
     [ObservableProperty]
     public MapLatLng centre = new();
     [ObservableProperty]
-    public ObservableCollection<MapLatLng> markers = [];
+    public ObservableCollection<MapMarker> markers = [];
     public Queue<Order> Orders { get; set; } = new();
     public Queue<Instruction> Instructions { get; set; } = new();
     public Order? ActiveOrder => Orders.FirstOrDefault();
@@ -130,7 +130,7 @@ public partial class NavigationViewModel : ObservableObject
 
             // Update centre and map marking
             Centre = new(location.Latitude, location.Longitude);
-            Markers = [new(location.Latitude, location.Longitude)];
+            Markers = [new() { Latitude = location.Latitude, Longitude = location.Longitude }];
 
             await Task.Delay(1000); // Wait before next centre update
         }

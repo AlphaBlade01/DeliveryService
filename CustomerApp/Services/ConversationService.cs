@@ -107,7 +107,7 @@ public class ConversationService
         HttpClient client = appState.AuthenticatedUser.HttpClient;
         string listenerUrl = GetListenerUrl();
         HttpContent content = JsonContent.Create(new { CallbackUrl = listenerUrl });
-        _ = client.PostAsync(AppState.API_BASE_URL + CONNECT_CONVERSATION_ENDPOINT + $"?id={id}", content);
+        _ = client.PostAsync(AppState.API_BASE_URL + CONNECT_CONVERSATION_ENDPOINT + $"?id={id}", content); 
 
         // Start listening on webhook for responses from the server
         listener.Prefixes.Add(listenerUrl);

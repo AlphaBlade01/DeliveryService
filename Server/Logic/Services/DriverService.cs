@@ -37,7 +37,7 @@ public class DriverService
     }
 
     /// <summary>
-    /// Sends driver's location to any of their connected customers
+    /// Sends driver's location to all of their connected customers
     /// </summary>
     /// <param name="driverId">Driver's ID</param>
     public void SendDriverLocation(int driverId)
@@ -53,7 +53,7 @@ public class DriverService
     }
 
     /// <summary>
-    /// Updates driver's location & sends it out to customers
+    /// Updates driver's location and sends it out to customers
     /// </summary>
     /// <param name="driverId">Driver's ID</param>
     /// <param name="location">Updated location</param>
@@ -70,7 +70,7 @@ public class DriverService
     public void DisconnectDriver(int driverId)
     {
         connectedDrivers.Remove(driverId, out _);
-        // Notify driver's connected customers about disconnect by sending null
+        // Notify driver's connected customers about disconnect by sending null to each customer
         foreach (CustomerWebhook webhook in connectedCustomers.Values.Where(c => c.DriverId == driverId))
         {
             httpClient.PostAsync(webhook.CallbackUrl, null);
@@ -87,6 +87,7 @@ public class DriverService
         string content = JsonSerializer.Serialize(location);
         try
         {
+            Console.WriteLine("Sending to customer.");
             httpClient.PostAsync(webhook.CallbackUrl, new StringContent(content));
         } catch (Exception e)
         {

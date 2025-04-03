@@ -1,0 +1,347 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Server</name>
+    </assembly>
+    <members>
+        <member name="M:Server.Controllers.AuthenticationController.Login(Server.Logic.Authentication.Models.UserCredentials)">
+            <summary>
+            Generate access token from provided user credentials
+            </summary>
+            <param name="credentials">Credentials for logging in</param>
+            <returns>Access token</returns>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.GetOrders(System.Nullable{System.Int32})">
+            <summary>
+            Gets customer's orders
+            </summary>
+            <param name="id">Customer's ID</param>
+            <returns>List of orders</returns>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.GetDetails(System.Int32)">
+            <summary>
+            Gets customer details from id
+            </summary>
+            <param name="id">Customer's id</param>
+            <returns>Customer details</returns>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.GetCustomers">
+            <summary>
+            Fetches all customers in database
+            </summary>
+            <returns>List of all customers</returns>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.DeleteCustomer(System.Int32)">
+            <summary>
+            Deletes specified customer from database
+            </summary>
+            <param name="id">Customer to delete</param>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.Create(System.Int32,System.String)">
+            <summary>
+            Creates a customer in the database
+            </summary>
+            <param name="userId">Customer's userId</param>
+            <param name="address">Customer's address</param>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.TrackLocation(Server.Logic.Driver.Models.CustomerWebhook)">
+            <summary>
+            Connects customer's webhook to driver tracking
+            </summary>
+            <param name="webhook">Webhook to connect</param>
+        </member>
+        <member name="M:Server.Controllers.CustomerController.DisconnectTracking">
+            <summary>
+            Disconnects customer from driver tracking
+            </summary>
+        </member>
+        <member name="M:Server.Controllers.DriverController.AssignOrder(System.Int32,System.Int32)">
+            <summary>
+            Assigns a driver to the specified order
+            </summary>
+            <param name="driverId">Driver to be assigned to the order</param>
+            <param name="orderId">Order to be assigned the driver</param>
+        </member>
+        <member name="M:Server.Controllers.DriverController.GetDriverDetails(System.Int32)">
+            <summary>
+            Gets details of specified driver
+            </summary>
+            <param name="driverId">ID of driver to fetch</param>
+            <returns>Driver details</returns>
+        </member>
+        <member name="M:Server.Controllers.DriverController.CreateDriver(System.Int32,System.Int32)">
+            <summary>
+            Creates driver with specified info
+            </summary>
+            <param name="userId">userid of driver</param>
+            <param name="vehicleReg">vehicle reg of driver</param>
+        </member>
+        <member name="M:Server.Controllers.DriverController.GetAssignedOrders">
+            <summary>
+            Gets orders assigned for driver
+            </summary>
+            <param name="driverId">id of driver</param>
+            <returns>list of orders</returns>
+        </member>
+        <member name="M:Server.Controllers.DriverController.UpdateLocation(Server.Logic.Driver.Models.Location)">
+            <summary>
+            Updates the server's records of the driver's location
+            </summary>
+            <param name="location">Updated location</param>
+        </member>
+        <member name="M:Server.Controllers.DriverController.Disconnect">
+            <summary>
+            Disconnects driver from driver service
+            </summary>
+        </member>
+        <member name="M:Server.Controllers.MarketController.GetProducts(System.Int32)">
+            <summary>
+            Gets products on specified page
+            </summary>
+            <param name="page">Which page (10 entries) of the database to query</param>
+            <returns>List of products</returns>
+        </member>
+        <member name="M:Server.Controllers.MarketController.GetProductImage(System.Int32)">
+            <summary>
+            Get image of specified product
+            </summary>
+            <param name="id">id of product</param>
+            <returns>PNG image</returns>
+        </member>
+        <member name="M:Server.Controllers.MarketController.GetAllOrders">
+            <summary>
+            Gets all orders in the database
+            </summary>
+            <returns>List of orders</returns>
+        </member>
+        <member name="M:Server.Controllers.MarketController.GetOrderDetails(System.Int32)">
+            <summary>
+            Returns details about an order
+            </summary>
+            <param name="id">Order to fetch details for</param>
+            <returns>Order with specified ID</returns>
+        </member>
+        <member name="M:Server.Controllers.MarketController.UpdateStatus(System.Int32,System.Int32)">
+            <summary>
+            Updates specified order with new status
+            </summary>
+            <param name="orderId">order to update</param>
+            <param name="newStatus">status to change to</param>
+        </member>
+        <member name="M:Server.Data.Contexts.DeliveryServiceContext.ExecuteSQL(System.String)">
+            <summary>
+            Proxy for executing sql with error handling
+            </summary>
+            <param name="sql">SQL code to execute</param>
+            <returns>Success</returns>
+        </member>
+        <member name="T:Server.Data.Migrations.Initial">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Initial.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Initial.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Initial.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Server.Data.Migrations.Orders__Products">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Orders__Products.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Orders__Products.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Orders__Products.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Server.Data.Migrations.CharLimit">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.CharLimit.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.CharLimit.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.CharLimit.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Server.Data.Migrations.UserRole">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.UserRole.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.UserRole.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.UserRole.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Server.Data.Migrations.RefreshToken">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.RefreshToken.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.RefreshToken.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.RefreshToken.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Server.Data.Migrations.Conversation">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Conversation.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Conversation.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.Conversation.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Server.Data.Migrations.ETA">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.ETA.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.ETA.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Server.Data.Migrations.ETA.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:Server.Logic.Services.AuthenticationService.CreateToken(Server.Data.Models.User)" -->
+        <!-- Badly formed XML comment ignored for member "M:Server.Logic.Services.AuthenticationService.RefreshTokens(Server.Logic.Authentication.Models.Tokens)" -->
+        <member name="M:Server.Logic.Services.AuthenticationService.VerifyCredentials(Server.Logic.Authentication.Models.UserCredentials)">
+            <summary>
+            Verifies input credentials are correct with data stored in the Database
+            </summary>
+            <param name="credentials">Credentials to validate</param>
+            <returns>User if credentials are correct</returns>
+        </member>
+        <member name="M:Server.Logic.Services.AuthenticationService.GetUserIdFromContext(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>
+            Fetches user id of authenticated user in a http request
+            </summary>
+            <param name="context">http context of the request</param>
+            <returns>user id of authenticated user</returns>
+        </member>
+        <member name="M:Server.Logic.Services.AuthenticationService.GenerateAccessToken(Server.Data.Models.User)">
+            <summary>
+            Generates an access token for a specific user
+            </summary>
+            <param name="user">User to generate token for</param>
+            <returns>JWT token containing appropriate claims to identify the user</returns>
+        </member>
+        <member name="M:Server.Logic.Services.AuthenticationService.GenerateRefreshToken">
+            <summary>
+            Generates a refresh token
+            </summary>
+            <returns>Base64 cryptographically encoded refresh token</returns>
+        </member>
+        <member name="M:Server.Logic.Services.AuthenticationService.SaveRefreshToken(Server.Data.Models.User,System.String)">
+            <summary>
+            Saves user's refresh token to the database
+            </summary>
+            <param name="user">The user who the refresh token was generated for</param>
+            <param name="refreshToken">Generated refresh token</param>
+            <returns>Whether it was completed successfully</returns>
+        </member>
+        <member name="M:Server.Logic.Services.AuthenticationService.IsRefreshTokenValid(Server.Data.Models.User,System.String)">
+            <summary>
+            Checks whether refresh token is valid
+            </summary>
+            <param name="user">User who the refresh token was supplied by</param>
+            <param name="refreshToken">Refresh token to check</param>
+            <returns>Whether it was valid</returns>
+        </member>
+        <member name="M:Server.Logic.Services.ConversationService.SaveMessage(Server.Data.Models.Message)">
+            <summary>
+            Save message to the database
+            </summary>
+            <param name="message">Message to save</param>
+        </member>
+        <member name="M:Server.Logic.Services.ConversationService.GetConversation(System.Int32)">
+            <summary>
+            Fetch conversation by id from database
+            </summary>
+            <param name="conversationId">Id of conversation</param>
+            <returns>Conversation record</returns>
+        </member>
+        <member name="M:Server.Logic.Services.ConversationService.Connect(System.Int32,Server.Logic.Conversation.Model.Webhook)">
+            <summary>
+            Add user to service's record of listening users
+            </summary>
+            <param name="userId">User's ID</param>
+            <param name="webhook">Client webhook</param>
+        </member>
+        <member name="M:Server.Logic.Services.ConversationService.SendMessage(System.Int32,Server.Logic.Conversation.Model.Message)">
+            <summary>
+            Send a message to a specified conversation
+            </summary>
+            <param name="userId">Sender's ID</param>
+            <param name="message">Message to send</param>
+        </member>
+        <member name="M:Server.Logic.Services.ConversationService.SendToRecipient(System.Int32,Server.Logic.Conversation.Model.Message)">
+            <summary>
+            Send message to specified recipient
+            </summary>
+            <param name="recipientId">Recipient's ID</param>
+            <param name="message">Message to send</param>
+        </member>
+        <member name="M:Server.Logic.Services.ConversationService.Disconnect(System.Int32)">
+            <summary>
+            Remove user from connected users
+            </summary>
+            <param name="userId">User's ID</param>
+        </member>
+        <member name="M:Server.Logic.Services.DriverService.ConnectCustomer(System.Int32,Server.Logic.Driver.Models.CustomerWebhook)">
+            <summary>
+            Connects a customer's webhook to the service
+            </summary>
+            <param name="customerId">Customer's ID</param>
+            <param name="customerWebhook">Customer's webhook</param>
+        </member>
+        <member name="M:Server.Logic.Services.DriverService.DisconnectCustomer(System.Int32)">
+            <summary>
+            Disconnects customer's webhook from service
+            </summary>
+            <param name="customerId">Customer's ID</param>
+        </member>
+        <member name="M:Server.Logic.Services.DriverService.SendDriverLocation(System.Int32)">
+            <summary>
+            Sends driver's location to all of their connected customers
+            </summary>
+            <param name="driverId">Driver's ID</param>
+        </member>
+        <member name="M:Server.Logic.Services.DriverService.UpdateLocation(System.Int32,Server.Logic.Driver.Models.Location)">
+            <summary>
+            Updates driver's location and sends it out to customers
+            </summary>
+            <param name="driverId">Driver's ID</param>
+            <param name="location">Updated location</param>
+        </member>
+        <member name="M:Server.Logic.Services.DriverService.DisconnectDriver(System.Int32)">
+            <summary>
+            Removes driver's location record 
+            </summary>
+            <param name="driverId">Driver's ID</param>
+        </member>
+        <member name="M:Server.Logic.Services.DriverService.SendLocation(Server.Logic.Driver.Models.CustomerWebhook,Server.Logic.Driver.Models.Location)">
+            <summary>
+            Sends location to specified webhook
+            </summary>
+            <param name="webhook">Webhook to send to</param>
+            <param name="location">Location to send</param>
+        </member>
+    </members>
+</doc>
